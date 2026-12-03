@@ -12,7 +12,7 @@ const TOURNAMENT_CONFIG = Object.freeze({
 const TOURNAMENT_MODULES = Object.freeze([
     { id: "module-1", label: "MÓDULO 1", title: "PRIMER 1VS1", enabled: true },
     { id: "module-2", label: "MÓDULO 2", title: "SEGUNDO 1VS1", enabled: true },
-    { id: "module-3", label: "MÓDULO 3", title: "2 VS 2", enabled: true, teamMode: true }
+    { id: "module-3", label: "MÓDULO 3", title: "PRÓXIMAMENTE", enabled: false }
 ]);
 
 function escapeHTML(value) {

@@ -72,6 +72,11 @@ function module3TeamName(module, teamId) {
 function renderTeamStandings() {
     const target = document.getElementById("teamStandingBody");
     if (!target) return;
+    const definition = TOURNAMENT_MODULES.find(item => item.id === "module-3");
+    if (!definition?.enabled) {
+        target.innerHTML = '<p class="empty-state">La clasificación del módulo 3 estará disponible próximamente.</p>';
+        return;
+    }
     const module = getTournamentState()?.modules?.["module-3"];
     if (!module?.created) {
         target.innerHTML = '<p class="empty-state">Prepara los equipos del módulo 3 para ver sus posiciones.</p>';

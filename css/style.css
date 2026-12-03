@@ -3296,6 +3296,33 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .empty-state h4 { color: #fff; font-size: 22px; margin-bottom: 10px; }
 .empty-state p { max-width: 550px; margin: auto; }
 .empty-state button { margin-top: 24px; }
+
+.module-coming-soon {
+    margin: 28px 0 10px;
+    min-height: 340px;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 10px;
+    border: 1px solid color-mix(in srgb, var(--accent, #ff6fae) 45%, transparent);
+    background:
+        linear-gradient(135deg, color-mix(in srgb, var(--accent, #ff6fae) 12%, transparent), transparent 58%),
+        rgba(3, 14, 29, .58);
+}
+
+.module-coming-soon-mark {
+    display: grid;
+    place-items: center;
+    width: 78px;
+    height: 78px;
+    margin-bottom: 8px;
+    border: 1px solid var(--accent, #ff6fae);
+    color: var(--accent, #ff6fae);
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: .12em;
+    box-shadow: 0 0 30px color-mix(in srgb, var(--accent, #ff6fae) 28%, transparent);
+}
 select, .profile-edit-form input, .profile-edit-form textarea { width: 100%; min-width: 0; border: 1px solid #3b5874; border-radius: 5px; padding: 10px; background: #0b1b2e; color: #d8e8f8; color-scheme: dark; }
 
 /* =========================================
