@@ -477,7 +477,7 @@ function renderBracket() {
         const progress = getModuleProgress(state.modules[module.id]);
         const active = state.currentModule === module.id;
         return `<button type="button" id="tab-${module.id}" role="tab" aria-controls="bracketModuleContent"
-            aria-selected="${active}" tabindex="${active ? 0 : -1}" data-module="${module.id}" class="module-tab ${active ? "is-active" : ""}">
+            aria-selected="${active}" aria-disabled="${!module.enabled}" tabindex="${active ? 0 : -1}" ${module.enabled ? `data-module="${module.id}"` : "disabled"} class="module-tab ${active ? "is-active" : ""} ${!module.enabled ? "is-disabled" : ""}">
             <span>${module.label}</span><small>${module.enabled ? `${progress.completed}/${progress.total} partidas` : "PRÓXIMAMENTE"}</small>
         </button>`;
     }).join("");
@@ -485,18 +485,6 @@ function renderBracket() {
     const module = state.modules[definition.id];
     const content = document.getElementById("bracketModuleContent");
     content.setAttribute("aria-labelledby", `tab-${definition.id}`);
-    if (!definition.enabled) {
-        content.innerHTML = `<div class="module-heading"><div><span class="eyebrow">${definition.label}</span>
-            <h3>${definition.title}</h3><p class="muted">Este módulo está reservado para el próximo formato del torneo.</p></div>
-            <span class="status-pill">EN DESARROLLO</span></div>
-            <div class="module-progress"><div style="width:0%"></div></div>
-            <div class="empty-state module-coming-soon">
-                <span class="module-coming-soon-mark" aria-hidden="true">03</span>
-                <h4>NUEVO MÓDULO EN CAMINO</h4>
-                <p>Próximamente prepararemos aquí su formato, enfrentamientos y sistema de clasificación.</p>
-            </div>`;
-        return;
-    }
     if (definition.teamMode) {
         const teamsReady = module.teams?.every(team => team.playerIds.every(Boolean));
         const progress = getModuleProgress(module);

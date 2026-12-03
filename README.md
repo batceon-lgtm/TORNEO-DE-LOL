@@ -18,7 +18,7 @@ Abre `index.html` con Live Server. La vista local de desarrollo usada durante es
 - `js/roulette.js` dibuja nombres desde los jugadores y guarda solamente el historial del sorteo. Al completar ocho selecciones muestra los ocho banners en orden, reproduce `assets/sounds/EEG.mp3` y permite cerrar la pantalla con CONTINUAR. No modifica el bracket automáticamente.
 - `data/champions.js` contiene el catálogo local de 173 campeones de Data Dragon 16.19.1 (`es_MX`), sin descargar imágenes.
 - `js/randomizer.js` admite sorteo individual por jugador y modo 1VS1, mostrando los iconos locales de Riot durante la animación y el resultado. En individual, cada giro se guarda en el apartado del participante activo hasta un máximo de tres campeones, sin repetir dentro de su lista; cada posición comparte su categoría entre todos los jugadores para equilibrar las opciones. El botón de reinicio borra listas y categorías del randomizer; en 1VS1 selecciona una categoría compartida.
-- `js/trophies.js` guarda estadísticas editables de minions, kills y torretas y muestra rankings separados. La clasificación del módulo 3 permanece como «Próximamente». Los clips se guardan localmente mientras no se configure Supabase; con Supabase quedan públicos para reproducirse en otros dispositivos y solo la cuenta organizadora autenticada puede subirlos o borrarlos.
+- `js/trophies.js` guarda estadísticas editables de minions, kills y torretas y muestra rankings separados. Los clips se guardan localmente mientras no se configure Supabase; con Supabase quedan públicos para reproducirse en otros dispositivos y solo la cuenta organizadora autenticada puede subirlos o borrarlos.
 
 ## Activar clips compartidos gratis
 

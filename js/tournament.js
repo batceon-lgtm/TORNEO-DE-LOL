@@ -112,7 +112,7 @@ function normalizeTournamentState(saved) {
     const next = createTournamentState();
     const ids = new Set(next.participantIds);
     if (!saved || typeof saved !== "object" || saved.version !== TOURNAMENT_CONFIG.version) return next;
-    if (TOURNAMENT_MODULES.some(module => module.id === saved.currentModule)) next.currentModule = saved.currentModule;
+    if (TOURNAMENT_MODULES.some(module => module.id === saved.currentModule && module.enabled)) next.currentModule = saved.currentModule;
     for (const definition of TOURNAMENT_MODULES) {
         if (!definition.enabled) continue;
         const source = saved.modules?.[definition.id];
