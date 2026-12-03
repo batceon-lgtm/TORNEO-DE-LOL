@@ -12,7 +12,15 @@ const TOURNAMENT_CONFIG = Object.freeze({
 const TOURNAMENT_MODULES = Object.freeze([
     { id: "module-1", label: "MÓDULO 1", title: "PRIMER 1VS1", enabled: true },
     { id: "module-2", label: "MÓDULO 2", title: "SEGUNDO 1VS1", enabled: true },
-    { id: "module-3", label: "MÓDULO 3", title: "PRÓXIMAMENTE", enabled: false }
+    { id: "module-3", label: "MÓDULO 3", title: "2 VS 2 ARAM", enabled: true, teamMode: true }
+]);
+
+const MODULE3_LEAGUE_ROUNDS = Object.freeze([
+    [[0, 1], [2, 3]],
+    [[0, 2], [1, 4]],
+    [[0, 3], [2, 4]],
+    [[0, 4], [1, 3]],
+    [[1, 2], [3, 4]]
 ]);
 
 function escapeHTML(value) {
@@ -59,7 +67,7 @@ function createTournamentState() {
         participantIds: getPlayers().map(player => player.id),
         currentModule: TOURNAMENT_MODULES[0].id,
         modules: Object.fromEntries(TOURNAMENT_MODULES.map(module => [module.id, module.teamMode
-            ? { matches: [], loserMatches: [], teams: createEmptyTeams(), created: false }
+            ? createTeamModuleState()
             : { matches: [], loserMatches: [], created: false }])),
         roulette: { selectedIds: [], lastId: null, rotation: 0 },
         randomizer: { mode: "single", playerIds: [null, null], activePlayerId: null, champions: [], championsByPlayer: {}, slotRoles: [null, null, null] }
@@ -67,14 +75,37 @@ function createTournamentState() {
 }
 
 function createEmptyTeams() {
-    return Array.from({ length: 4 }, (_, index) => ({
+    return Array.from({ length: 5 }, (_, index) => ({
         id: `module-3-team-${index + 1}`,
         playerIds: [null, null]
     }));
 }
 
+function createTeamModuleState() {
+    const teams = createEmptyTeams();
+    const leagueMatches = MODULE3_LEAGUE_ROUNDS.flatMap((round, roundIndex) => round.map((pair, matchIndex) => ({
+        id: `module-3-league-${roundIndex + 1}-${matchIndex + 1}`,
+        teamIds: pair.map(index => teams[index].id),
+        winnerId: null,
+        phase: "league",
+        round: roundIndex + 1,
+        derived: false
+    })));
+    return {
+        teams,
+        matches: [
+            ...leagueMatches,
+            { id: "module-3-semi-1", teamIds: [null, null], winnerId: null, phase: "semifinal", derived: true },
+            { id: "module-3-semi-2", teamIds: [null, null], winnerId: null, phase: "semifinal", derived: true },
+            { id: "module-3-final-1", teamIds: [null, null], winnerId: null, phase: "final", derived: true }
+        ],
+        loserMatches: [],
+        created: false
+    };
+}
+
 function normalizeTeamModule(source, ids) {
-    const empty = { matches: [], loserMatches: [], teams: createEmptyTeams(), created: false };
+    const empty = createTeamModuleState();
     if (!source || typeof source !== "object") return empty;
     const used = new Set();
     const teams = createEmptyTeams().map((team, index) => {
@@ -87,23 +118,20 @@ function normalizeTeamModule(source, ids) {
         });
         return { ...team, playerIds };
     });
-    const teamIds = new Set(teams.map(team => team.id));
-    const normalizeMatch = (match, fallback, derived = false) => {
-        const sides = [0, 1].map(slot => teamIds.has(match?.teamIds?.[slot]) ? match.teamIds[slot] : null);
-        const winnerId = sides.every(Boolean) && sides.includes(match?.winnerId) ? match.winnerId : null;
-        return { id: match?.id || fallback, teamIds: sides, winnerId, derived: derived || match?.derived === true };
-    };
     const sourceMatches = Array.isArray(source.matches) ? source.matches : [];
-    const sourceLoserMatches = Array.isArray(source.loserMatches) ? source.loserMatches : [];
-    const matches = ["match-1", "match-2", "final-1", "revanch-1"].map((suffix, index) => {
-        const saved = sourceMatches.find(match => match?.id === `module-3-${suffix}`) || sourceMatches[index];
-        return normalizeMatch(saved, `module-3-${suffix}`, index > 1);
+    const template = createTeamModuleState();
+    const matches = template.matches.map(match => {
+        const saved = sourceMatches.find(item => item?.id === match.id);
+        const teamIds = match.phase === "league" ? [...match.teamIds] : [0, 1].map(slot =>
+            teams.some(team => team.id === saved?.teamIds?.[slot]) ? saved.teamIds[slot] : null);
+        return {
+            ...match,
+            teamIds,
+            winnerId: teamIds.every(Boolean) && teamIds.includes(saved?.winnerId) ? saved.winnerId : null
+        };
     });
-    const loserMatches = ["loser-1", "loser-2"].map((suffix, index) => {
-        const saved = sourceLoserMatches.find(match => match?.id === `module-3-${suffix}`) || sourceLoserMatches[index];
-        return normalizeMatch(saved, `module-3-${suffix}`, true);
-    });
-    return { matches, loserMatches, teams, created: source.created === true };
+    const created = teams.every(team => team.playerIds.every(Boolean));
+    return { matches, loserMatches: [], teams, created };
 }
 
 /* Normalizar al cargar y al cambiar participantes. No acumular estadísticas:
@@ -210,7 +238,12 @@ function getTournamentMatches(state = tournamentState) {
 
 function getModuleProgress(module) {
     const matches = [...(module?.matches || []), ...(module?.loserMatches || [])];
-    const playable = matches.filter(match => (match.playerIds || match.teamIds)?.every(Boolean));
+    const playable = matches.filter(match => {
+        if (match.playerIds) return match.playerIds.every(Boolean);
+        if (!match.teamIds?.every(Boolean)) return false;
+        if (!module?.teams) return true;
+        return match.teamIds.every(teamId => module.teams.find(team => team.id === teamId)?.playerIds.every(Boolean));
+    });
     const completed = playable.filter(match => match.winnerId).length;
     return { total: playable.length, completed, complete: playable.length > 0 && completed === playable.length };
 }

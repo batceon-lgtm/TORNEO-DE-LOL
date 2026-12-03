@@ -2,7 +2,7 @@
    SISTEMA DE JUGADORES
 ========================================= */
 
-const MAX_PLAYERS = 8;
+const MAX_PLAYERS = 10;
 
 const PLAYERS_STORAGE_KEY = "torneoLOL_players";
 const SAVED_PLAYERS_STORAGE_KEY = "torneoLOL_saved_players_v1";
@@ -1142,7 +1142,7 @@ function addPlayer() {
     ) {
 
         showPlayerMessage(
-            "No se puede agregar más de 8 jugadores."
+            `No se puede agregar más de ${MAX_PLAYERS} jugadores.`
         );
 
         playerNameInput.focus();

@@ -9,22 +9,14 @@ function createModuleMatches(moduleId) {
     const next = getTournamentState();
     if (next.modules[moduleId].created && !confirm("¿Volver a preparar los cruces de este módulo? Se borrarán solamente sus resultados.")) return;
     if (definition.teamMode) {
-        next.modules[moduleId] = {
-            created: true,
-            teams: createEmptyTeams(),
-            matches: ["match-1", "match-2", "final-1", "revanch-1"].map((suffix, index) => ({
-                id: `${moduleId}-${suffix}`, teamIds: [null, null], winnerId: null, derived: index > 1
-            })),
-            loserMatches: ["loser-1", "loser-2"].map(suffix => ({
-                id: `${moduleId}-${suffix}`, teamIds: [null, null], winnerId: null, derived: true
-            }))
-        };
+        next.modules[moduleId] = createTeamModuleState();
         saveTournamentState(next, "bracket");
         return;
     }
+    const moduleRoster = roster.slice(0, 8);
     next.modules[moduleId] = {
         created: true,
-        matches: Array.from({ length: Math.ceil(roster.length / 2) }, (_, index) => ({
+        matches: Array.from({ length: Math.ceil(moduleRoster.length / 2) }, (_, index) => ({
             id: `${moduleId}-match-${index + 1}`,
             // Los cruces se preparan vacíos para que el organizador decida
             // desde cero quién ocupa cada lado del bracket.
@@ -49,6 +41,23 @@ function createModuleMatches(moduleId) {
     saveTournamentState(next, "bracket");
 }
 
+function getModule3Standings(module) {
+    const leagueMatches = (module?.matches || []).filter(match => match.phase === "league");
+    const rows = (module?.teams || []).map((team, index) => {
+        const matches = leagueMatches.filter(match => match.teamIds?.includes(team.id));
+        const played = matches.filter(match => match.winnerId).length;
+        const wins = matches.filter(match => match.winnerId === team.id).length;
+        return { teamId: team.id, index, played, wins, losses: played - wins };
+    });
+    return rows.sort((left, right) => {
+        if (right.wins !== left.wins) return right.wins - left.wins;
+        const direct = leagueMatches.find(match => match.winnerId && match.teamIds?.includes(left.teamId) && match.teamIds?.includes(right.teamId));
+        if (direct?.winnerId === left.teamId) return -1;
+        if (direct?.winnerId === right.teamId) return 1;
+        return left.index - right.index;
+    });
+}
+
 function syncBracketProgression(state) {
     let changed = false;
     const update = (match, playerIds) => {
@@ -63,14 +72,10 @@ function syncBracketProgression(state) {
         const module = state?.modules?.[definition.id];
         if (!module?.created) continue;
         if (definition.teamMode) {
-            const semiOne = module.matches.find(match => match.id === `${definition.id}-match-1`);
-            const semiTwo = module.matches.find(match => match.id === `${definition.id}-match-2`);
+            const leagueMatches = module.matches.filter(match => match.phase === "league");
+            const semiOne = module.matches.find(match => match.id === `${definition.id}-semi-1`);
+            const semiTwo = module.matches.find(match => match.id === `${definition.id}-semi-2`);
             const final = module.matches.find(match => match.id === `${definition.id}-final-1`);
-            const revenge = module.matches.find(match => match.id === `${definition.id}-revanch-1`);
-            const hellSemi = module.loserMatches.find(match => match.id === `${definition.id}-loser-1`);
-            const hellFinal = module.loserMatches.find(match => match.id === `${definition.id}-loser-2`);
-            const loserOf = match => match?.winnerId && match.teamIds?.every(Boolean)
-                ? match.teamIds.find(id => id !== match.winnerId) : null;
             const updateTeams = (match, teamIds) => {
                 if (!match) return;
                 const ids = [teamIds[0] || null, teamIds[1] || null];
@@ -79,12 +84,15 @@ function syncBracketProgression(state) {
                 match.teamIds = ids;
                 match.winnerId = winnerId;
             };
-            updateTeams(semiOne, [module.teams?.[0]?.id, module.teams?.[1]?.id]);
-            updateTeams(semiTwo, [module.teams?.[2]?.id, module.teams?.[3]?.id]);
+            MODULE3_LEAGUE_ROUNDS.forEach((round, roundIndex) => round.forEach((pair, matchIndex) => {
+                const match = module.matches.find(item => item.id === `module-3-league-${roundIndex + 1}-${matchIndex + 1}`);
+                updateTeams(match, pair.map(index => module.teams?.[index]?.id));
+            }));
+            const leagueComplete = leagueMatches.length === 10 && leagueMatches.every(match => match.winnerId);
+            const standings = leagueComplete ? getModule3Standings(module) : [];
+            updateTeams(semiOne, leagueComplete ? [standings[0]?.teamId, standings[3]?.teamId] : [null, null]);
+            updateTeams(semiTwo, leagueComplete ? [standings[1]?.teamId, standings[2]?.teamId] : [null, null]);
             updateTeams(final, [semiOne?.winnerId, semiTwo?.winnerId]);
-            updateTeams(hellSemi, [loserOf(semiOne), loserOf(semiTwo)]);
-            updateTeams(hellFinal, [hellSemi?.winnerId, loserOf(final)]);
-            updateTeams(revenge, [final?.winnerId, hellFinal?.winnerId]);
             continue;
         }
         if (module.loserMatches.length < 5) continue;
@@ -120,12 +128,11 @@ function setTeamMember(moduleId, teamId, slot, playerId) {
     if (!team || ![0, 1].includes(slot)) return false;
     const occupied = module.teams.flatMap(item => item.playerIds).filter(Boolean);
     if (playerId && (!getPlayerById(playerId) || occupied.includes(playerId) && team.playerIds[slot] !== playerId)) return false;
+    if (team.playerIds[slot] === (playerId || null)) return true;
     team.playerIds[slot] = playerId || null;
     const ready = module.teams.every(item => item.playerIds.every(Boolean));
     module.created = ready;
-    if (!ready) {
-        [...module.matches, ...module.loserMatches].forEach(match => { match.teamIds = [null, null]; match.winnerId = null; });
-    }
+    [...module.matches, ...module.loserMatches].forEach(match => { match.winnerId = null; });
     syncBracketProgression(next);
     saveTournamentState(next, "bracket");
     return true;
@@ -266,7 +273,7 @@ function syncBracketChampionTheme(state) {
         .sort((left, right) => left.id === activeModuleId ? -1 : right.id === activeModuleId ? 1 : 0);
     const championId = modules.map(definition => {
         const module = state?.modules?.[definition.id];
-        const winnerId = module?.matches?.find(match => match.id.endsWith("-revanch-1"))?.winnerId || null;
+        const winnerId = module?.matches?.find(match => match.id === `${definition.id}-${definition.teamMode ? "final-1" : "revanch-1"}`)?.winnerId || null;
         return definition.teamMode ? module?.teams?.find(team => team.id === winnerId)?.playerIds?.find(Boolean) || null : winnerId;
     }).find(Boolean);
     const champion = getPlayerById(championId);
@@ -309,8 +316,8 @@ function teamMemberBanner(playerId) {
 function teamSetupMarkup(module) {
     const occupied = module.teams.flatMap(team => team.playerIds).filter(Boolean);
     return `<section class="team-setup" aria-labelledby="teamSetupTitle">
-        <div class="team-setup-heading"><div><span class="eyebrow">FORMACIÓN DE EQUIPOS</span><h4 id="teamSetupTitle">Arma los cuatro equipos 2 VS 2</h4><p class="muted">Cada jugador solo puede pertenecer a un equipo. Completa las parejas para abrir el bracket.</p></div>
-        <span class="status-pill">${occupied.length}/8 JUGADORES</span></div>
+        <div class="team-setup-heading"><div><span class="eyebrow">FORMACIÓN DE EQUIPOS</span><h4 id="teamSetupTitle">Arma los cinco equipos 2 VS 2</h4><p class="muted">Cada jugador pertenece a una sola pareja. Completa los 10 espacios para habilitar la liga.</p></div>
+        <span class="status-pill">${occupied.length}/10 JUGADORES</span></div>
         <div class="team-setup-grid">${module.teams.map((team, index) => `<article class="team-setup-card"><span class="eyebrow">EQUIPO ${String(index + 1).padStart(2, "0")}</span><strong>${escapeHTML(teamLabel(module, team.id))}</strong>
             ${[0, 1].map(slot => `<label><span>JUGADOR ${slot + 1}</span><select data-team-member="${team.id}" data-team-slot="${slot}"><option value="">Elegir jugador</option>${getPlayers().map(player => `<option value="${escapeHTML(player.id)}" ${player.id === team.playerIds[slot] ? "selected" : ""} ${occupied.includes(player.id) && player.id !== team.playerIds[slot] ? "disabled" : ""}>${escapeHTML(player.name)}</option>`).join("")}</select></label>`).join("")}
         </article>`).join("")}</div>
@@ -318,51 +325,42 @@ function teamSetupMarkup(module) {
 }
 
 function teamMatchMarkup(module, match, label, placement = "") {
-    const ready = match?.teamIds?.every(Boolean);
+    const ready = match?.teamIds?.every(teamId => teamById(module, teamId)?.playerIds.every(Boolean));
     return `<article class="team-match ${match?.winnerId ? "is-resolved" : ""}" ${placement ? `style="${placement}"` : ""}><span class="team-match-label">${label}</span><div class="team-match-sides">${[0, 1].map(slot => {
         const teamId = match?.teamIds?.[slot];
         const winner = Boolean(teamId && match.winnerId === teamId);
         const team = teamById(module, teamId);
         const memberIds = team?.playerIds || [null, null];
         return `<button type="button" class="team-match-side ${winner ? "is-winner" : ""}" data-team-match="${match?.id || ""}" data-team-winner="${escapeHTML(teamId || "")}" aria-pressed="${winner}" ${!ready ? "disabled" : ""}>
-            <span class="team-side-names">${memberIds.map(teamMemberBanner).join("")}</span><small>${winner ? "✓ AVANZA" : match?.winnerId ? "DERROTA" : ready ? "MARCAR GANADOR" : "ESPERANDO EQUIPO"}</small></button>${slot === 0 ? '<span class="team-match-vs">VS</span>' : ""}`;
+            <span class="team-side-names">${memberIds.map(teamMemberBanner).join("")}</span><small>${winner ? (match?.phase === "league" ? "✓ VICTORIA" : "✓ AVANZA") : match?.winnerId ? "DERROTA" : ready ? "MARCAR GANADOR" : "ESPERANDO EQUIPO"}</small></button>${slot === 0 ? '<span class="team-match-vs">VS</span>' : ""}`;
     }).join("")}</div>${match?.winnerId ? `<button type="button" class="text-button team-match-undo" data-clear="${match.id}">Deshacer</button>` : ""}</article>`;
 }
 
 function teamBracketMarkup(module) {
-    const mainOne = module.matches.find(match => match.id === "module-3-match-1");
-    const mainTwo = module.matches.find(match => match.id === "module-3-match-2");
+    const leagueMatches = module.matches.filter(match => match.phase === "league");
+    const mainOne = module.matches.find(match => match.id === "module-3-semi-1");
+    const mainTwo = module.matches.find(match => match.id === "module-3-semi-2");
     const final = module.matches.find(match => match.id === "module-3-final-1");
-    const revenge = module.matches.find(match => match.id === "module-3-revanch-1");
-    const hellOne = module.loserMatches.find(match => match.id === "module-3-loser-1");
-    const hellFinal = module.loserMatches.find(match => match.id === "module-3-loser-2");
-    const champion = revenge?.winnerId ? teamLabel(module, revenge.winnerId) : "A CONFIRMAR";
-    const runnerUp = revenge?.winnerId ? teamLabel(module, revenge.teamIds.find(id => id !== revenge.winnerId)) : "A CONFIRMAR";
-    const third = final?.winnerId ? teamLabel(module, final.teamIds.find(id => id !== final.winnerId)) : "A CONFIRMAR";
-    const fourth = hellFinal?.winnerId ? teamLabel(module, hellFinal.teamIds.find(id => id !== hellFinal.winnerId)) : "A CONFIRMAR";
-    return `${teamSetupMarkup(module)}<section class="team-bracket" aria-label="Bracket 2 VS 2">
-        <p class="composition-help">Selecciona la pareja ganadora de cada cruce. Los equipos aparecen en recuadros compactos y avanzan por el bracket hasta la revancha.</p>
-        <div class="team-bracket-scroll" role="region" aria-label="Bracket 2 VS 2 desplazable" tabindex="0">
-            <div class="team-flow-board">
-                <span class="team-flow-heading" style="grid-column:1"><small>01 / TOP 4</small>SEMIFINALES</span>
-                <span class="team-flow-heading" style="grid-column:3"><small>02 / TOP 2</small>FINAL DEL BRACKET PRINCIPAL</span>
-                <span class="team-flow-heading" style="grid-column:5"><small>03 / CAMPEÓN</small>FINAL (REVANCHA)</span>
-                ${teamMatchMarkup(module, mainOne, "SEMIFINAL 01", "grid-column:1;grid-row:2")}
-                ${teamMatchMarkup(module, mainTwo, "SEMIFINAL 02", "grid-column:1;grid-row:4")}
-                <svg class="team-flow-lines team-main-lines" style="grid-column:2;grid-row:2 / span 3" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 17 H48 V50 H100 M0 83 H48 V50"/></svg>
-                ${teamMatchMarkup(module, final, "FINAL PRINCIPAL", "grid-column:3;grid-row:3")}
-                <svg class="team-flow-lines team-revenge-lines" style="grid-column:4;grid-row:3 / span 4" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12 H100 M0 92 H48 V12"/></svg>
-                ${teamMatchMarkup(module, revenge, "FINAL DE REVANCHA", "grid-column:5;grid-row:3")}
-                <div class="team-placement-strip" style="grid-column:5;grid-row:4">${[
-                    ["1º", champion, "CAMPEÓN"], ["2º", runnerUp, "FINALISTA"],
-                    ["3º", third, "PERDEDOR DE LA FINAL PRINCIPAL"], ["4º", fourth, "PERDEDOR DEL INFIERNO"]
-                ].map(([rank, name, label]) => `<div class="team-placement-card"><span>${rank}</span><strong>${escapeHTML(name)}</strong><small>${label}</small></div>`).join("")}</div>
-                <div class="team-hell-heading" style="grid-column:1 / span 2;grid-row:6"><span class="eyebrow">SEGUNDA OPORTUNIDAD</span><strong>BRACKET DEL INFIERNO</strong><small>Los perdedores de semifinales se enfrentan; el ganador sigue a la final del Infierno.</small></div>
-                ${teamMatchMarkup(module, hellOne, "PERDEDORES DE SEMIFINALES", "grid-column:1;grid-row:7")}
-                <svg class="team-flow-lines team-hell-lines" style="grid-column:2;grid-row:7" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 H100"/></svg>
-                ${teamMatchMarkup(module, hellFinal, "FINAL DEL INFIERNO", "grid-column:3;grid-row:7")}
-            </div>
-        </div>
+    const standings = getModule3Standings(module);
+    const leagueComplete = leagueMatches.length === 10 && leagueMatches.every(match => match.winnerId);
+    const champion = final?.winnerId ? teamLabel(module, final.winnerId) : "A CONFIRMAR";
+    const rounds = MODULE3_LEAGUE_ROUNDS.map((_, roundIndex) => {
+        const matches = leagueMatches.filter(match => match.round === roundIndex + 1);
+        const activeIds = matches.flatMap(match => match.teamIds);
+        const resting = module.teams.find(team => !activeIds.includes(team.id));
+        return `<section class="m3-round"><div class="m3-round-title"><span>RONDA ${roundIndex + 1}</span><small>DESCANSA: ${escapeHTML(teamLabel(module, resting?.id))}</small></div>
+            <div class="m3-round-matches">${matches.map((match, index) => teamMatchMarkup(module, match, `PARTIDA ${index + 1}`)).join("")}</div></section>`;
+    }).join("");
+    return `${teamSetupMarkup(module)}<section class="m3-tournament" aria-label="Torneo 2 VS 2 ARAM">
+        <header class="m3-overview"><div><span class="eyebrow">TORNEO DE APERTURA</span><h4>2 VS 2 <em>ARAM</em></h4><p>Cinco parejas compiten en una liga completa. Los cuatro mejores equipos avanzan a eliminación directa.</p></div>
+            <div class="m3-metrics"><span><b>10</b>JUGADORES</span><span><b>5</b>EQUIPOS</span><span><b>4</b>PARTIDAS MÍN.</span><span><b>13</b>EN TOTAL</span></div></header>
+        <div class="m3-rules"><strong>REGLAS DE VICTORIA</strong><span>🔥 PRIMERA SANGRE</span><span>🏰 PRIMERA TORRE</span><span>⚔ 100 SÚBDITOS (CS)</span><span>👥 EQUIPOS DE 2</span></div>
+        <div class="m3-phase-heading"><span>FASE 1</span><div><h4>LIGA · TODOS CONTRA TODOS</h4><p>Cada equipo juega cuatro partidas y descansa una ronda.</p></div></div>
+        <div class="m3-rounds">${rounds}</div>
+        <div class="m3-phase-heading"><span>FASE 2</span><div><h4>CLASIFICACIÓN</h4><p>Las cuatro mejores parejas avanzan. Los empates se resuelven por enfrentamiento directo.</p></div></div>
+        <div class="m3-standings"><div class="m3-standing-head"><span>POS.</span><span>EQUIPO</span><span>PJ</span><span>PG</span><span>PP</span><span>ESTADO</span></div>${standings.map((row, index) => `<div class="m3-standing-row ${index === 4 ? "is-eliminated" : ""}"><b>${index + 1}º</b><strong>${escapeHTML(teamLabel(module, row.teamId))}</strong><span>${row.played}</span><span>${row.wins}</span><span>${row.losses}</span><small>${index < 4 ? (leagueComplete ? "CLASIFICADO" : "TOP 4") : (leagueComplete ? "ELIMINADO" : "5.º")}</small></div>`).join("")}</div>
+        <div class="m3-phase-heading"><span>FASE 3</span><div><h4>SEMIFINALES Y GRAN FINAL</h4><p>1.º contra 4.º y 2.º contra 3.º. Los ganadores disputan el campeonato.</p></div></div>
+        <div class="m3-playoffs"><div class="m3-semis">${teamMatchMarkup(module, mainOne, "SEMIFINAL 1 · 1.º VS 4.º")}${teamMatchMarkup(module, mainTwo, "SEMIFINAL 2 · 2.º VS 3.º")}</div><div class="m3-playoff-arrow" aria-hidden="true">➜</div>${teamMatchMarkup(module, final, "GRAN FINAL")}<div class="m3-champion ${final?.winnerId ? "is-decided" : ""}"><span aria-hidden="true">🏆</span><small>CAMPEÓN DEL TORNEO</small><strong>${escapeHTML(champion)}</strong></div></div>
     </section>`;
 }
 
@@ -471,7 +469,7 @@ function renderBracket() {
     syncBracketChampionTheme(state);
     const allMatches = getTournamentMatches(state);
     const playableMatches = allMatches.filter(match => (match.playerIds || match.teamIds)?.every(Boolean));
-    document.getElementById("tournamentProgress").textContent = `${getPlayers().length}/8 participantes · ${playableMatches.filter(match => match.winnerId).length}/${playableMatches.length} partidas resueltas`;
+    document.getElementById("tournamentProgress").textContent = `${getPlayers().length}/${MAX_PLAYERS} participantes · ${playableMatches.filter(match => match.winnerId).length}/${playableMatches.length} partidas resueltas`;
     const tabs = document.getElementById("bracketModuleTabs");
     tabs.innerHTML = TOURNAMENT_MODULES.map(module => {
         const progress = getModuleProgress(state.modules[module.id]);
@@ -489,11 +487,11 @@ function renderBracket() {
         const teamsReady = module.teams?.every(team => team.playerIds.every(Boolean));
         const progress = getModuleProgress(module);
         content.innerHTML = `<div class="module-heading"><div><span class="eyebrow">${definition.label}</span>
-            <h3>${definition.title}</h3><p class="muted">Cuatro equipos de dos jugadores. El resultado se registra por pareja.</p></div>
+            <h3>${definition.title}</h3><p class="muted">Cinco equipos de dos jugadores: liga, clasificación, semifinales y gran final.</p></div>
             <span class="status-pill ${progress.complete ? "is-complete" : ""}">${progress.complete ? "COMPLETADO" : teamsReady ? "EN JUEGO" : "POR PREPARAR"}</span></div>
             <div class="module-progress"><div style="width:${progress.total ? progress.completed / progress.total * 100 : 0}%"></div></div>
             ${teamBracketMarkup(module)}
-            ${module.created && teamsReady ? `<div class="module-winners"><span class="eyebrow">GANADORES DEL MÓDULO 3</span><div class="winner-list"><span class="winner-chip">${escapeHTML(teamLabel(module, module.matches.find(match => match.id.endsWith("-revanch-1"))?.winnerId))}</span></div></div>` : ""}`;
+            ${module.created && module.matches.find(match => match.id === "module-3-final-1")?.winnerId ? `<div class="module-winners"><span class="eyebrow">CAMPEONES DEL MÓDULO 3</span><div class="winner-list"><span class="winner-chip">🏆 ${escapeHTML(teamLabel(module, module.matches.find(match => match.id === "module-3-final-1")?.winnerId))}</span></div></div>` : ""}`;
         return;
     }
     const roster = getPlayers();

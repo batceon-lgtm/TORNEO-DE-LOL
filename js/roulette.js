@@ -149,7 +149,7 @@ function updateRouletteButton() {
     resetRouletteButton.disabled = rouletteSpinning;
     spinRouletteButton.textContent = rouletteSpinning ? "GIRANDO…" : complete ? "SORTEO COMPLETO" : rouletteSelected.length ? "VOLVER A GIRAR" : "GIRAR";
     document.getElementById("rouletteHint").textContent = roulettePlayers.length < 2
-        ? "Registra entre 2 y 8 jugadores para comenzar."
+        ? `Registra entre 2 y ${MAX_PLAYERS} jugadores para comenzar.`
         : complete ? "Todos tienen un lugar en el sorteo. Reinicia para hacer uno nuevo."
         : `${roulettePlayers.length - rouletteSelected.length} participantes por seleccionar · sin repetir`;
     if (rouletteFixedPairButton) {

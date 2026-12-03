@@ -4048,7 +4048,7 @@ body[class*="bracket-theme-"] .randomizer-engine .champion-media > span { border
 .team-setup-heading { display: flex; justify-content: space-between; gap: 18px; align-items: flex-start; margin-bottom: 18px; }
 .team-setup-heading h4 { margin: 6px 0; color: #fff; font-size: 20px; }
 .team-setup-heading p { font-size: 12px; }
-.team-setup-grid { display: grid; grid-template-columns: repeat(4, minmax(150px, 1fr)); gap: 12px; }
+.team-setup-grid { display: grid; grid-template-columns: repeat(5, minmax(145px, 1fr)); gap: 12px; }
 .team-setup-card { display: grid; gap: 8px; padding: 14px; border: 1px solid #2d4d67; border-radius: 7px; background: #07182c; }
 .team-setup-card > strong { min-height: 30px; color: #eaf4ff; font-size: 13px; }
 .team-setup-card label { display: grid; gap: 4px; color: #7fa3c1; font-size: 8px; font-weight: 800; letter-spacing: 1px; }
@@ -4080,6 +4080,50 @@ body[class*="bracket-theme-"] .randomizer-engine .champion-media > span { border
 .team-placement-card span { color: #edcc7a; font-size: 17px; font-weight: 900; }
 .team-placement-card strong { color: #fff; font-size: 12px; overflow-wrap: anywhere; }
 .team-placement-card small { color: #8fa9bf; font-size: 8px; letter-spacing: 1px; }
+
+/* MÓDULO 3 — LIGA 2 VS 2 ARAM */
+.m3-tournament { display: grid; gap: 24px; margin-top: 24px; }
+.m3-overview { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(260px, .9fr) minmax(460px, 1.4fr); gap: 24px; align-items: center; padding: 24px; border: 1px solid #168bd0; border-radius: 10px; background: radial-gradient(circle at 85% 20%, #087dcf2d, transparent 38%), linear-gradient(135deg, #071426, #061d33); box-shadow: inset 0 1px #7ed3ff26, 0 14px 34px #0004; }
+.m3-overview::after { content: "ARAM"; position: absolute; right: 18px; bottom: -25px; color: #36b7ff0b; font-size: 110px; font-weight: 1000; font-style: italic; pointer-events: none; }
+.m3-overview h4 { margin: 6px 0; color: #fff; font-size: clamp(28px, 4vw, 48px); font-style: italic; letter-spacing: -2px; }
+.m3-overview h4 em { color: #19aaff; font-style: inherit; }
+.m3-overview p { max-width: 600px; color: #9bbbd2; font-size: 12px; line-height: 1.6; }
+.m3-metrics { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, 1fr); }
+.m3-metrics span { min-width: 0; padding: 6px 14px; border-left: 1px solid #1f628e; color: #b9d3e6; font-size: 9px; font-weight: 800; letter-spacing: .7px; }
+.m3-metrics b { display: block; margin-bottom: 3px; color: #2ab7ff; font-size: 25px; line-height: 1; }
+.m3-rules { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; padding: 14px 16px; border-left: 4px solid #f2b932; border-radius: 6px; background: linear-gradient(90deg, #352b164f, #071629); }
+.m3-rules strong { margin-right: auto; color: #ffd462; font-size: 11px; letter-spacing: 1.2px; }
+.m3-rules span { padding: 7px 9px; border: 1px solid #345775; border-radius: 4px; background: #071526; color: #c5d9e8; font-size: 9px; font-weight: 800; }
+.m3-phase-heading { display: flex; gap: 14px; align-items: center; margin-top: 6px; padding-bottom: 12px; border-bottom: 1px solid #168bd066; }
+.m3-phase-heading > span { display: grid; place-items: center; min-width: 64px; min-height: 45px; border: 1px solid #159eea; background: #0a3b5f; color: #64caff; font-size: 10px; font-weight: 900; letter-spacing: 1px; transform: skew(-7deg); }
+.m3-phase-heading h4 { margin: 0 0 3px; color: #22b3ff; font-size: 18px; font-style: italic; letter-spacing: .7px; }
+.m3-phase-heading p { margin: 0; color: #93aec3; font-size: 10px; }
+.m3-rounds { display: grid; gap: 12px; }
+.m3-round { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; align-items: stretch; padding: 12px; border: 1px solid #294e6c; border-radius: 8px; background: #061426b8; }
+.m3-round-title { display: grid; align-content: center; gap: 7px; padding: 10px; border-right: 1px solid #24618b; }
+.m3-round-title span { color: #38baff; font-size: 13px; font-weight: 900; letter-spacing: 1px; }
+.m3-round-title small { color: #7899b2; font-size: 8px; line-height: 1.4; }
+.m3-round-matches { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.m3-round .team-match { margin: 0; }
+.m3-standings { overflow: hidden; border: 1px solid #2f5877; border-radius: 9px; background: #061426; }
+.m3-standing-head, .m3-standing-row { display: grid; grid-template-columns: 56px minmax(220px, 1fr) repeat(3, 55px) 105px; gap: 8px; align-items: center; padding: 11px 14px; }
+.m3-standing-head { background: #123a59; color: #8ec9ef; font-size: 8px; font-weight: 900; letter-spacing: 1px; }
+.m3-standing-row { border-top: 1px solid #ffffff10; color: #dcebf6; font-size: 11px; }
+.m3-standing-row:hover { background: #0e2b43; }
+.m3-standing-row b { color: #45c4ff; font-size: 16px; }
+.m3-standing-row strong { color: #fff; }
+.m3-standing-row > span { text-align: center; }
+.m3-standing-row small { padding: 5px; border: 1px solid #299bd1; border-radius: 3px; color: #6fd2ff; text-align: center; font-size: 7px; letter-spacing: .8px; }
+.m3-standing-row.is-eliminated { background: #32131c99; opacity: .78; }
+.m3-standing-row.is-eliminated b, .m3-standing-row.is-eliminated small { border-color: #e54b5f; color: #ff7687; }
+.m3-playoffs { display: grid; grid-template-columns: minmax(260px, 1fr) 48px minmax(260px, 1fr) minmax(190px, .7fr); gap: 14px; align-items: center; padding: 20px; border: 1px solid #2877a8; border-radius: 10px; background: radial-gradient(circle at 80% 50%, #138fd22b, transparent 34%), #061426; }
+.m3-semis { display: grid; gap: 14px; }
+.m3-playoff-arrow { color: #5ec8ff; font-size: 35px; text-align: center; filter: drop-shadow(0 0 8px #159eea); }
+.m3-champion { min-height: 178px; display: grid; place-content: center; justify-items: center; gap: 7px; padding: 18px; border: 1px solid #426682; border-radius: 8px; background: #08182a; text-align: center; }
+.m3-champion.is-decided { border-color: #e3b83f; background: radial-gradient(circle, #664f1d55, #101a27 68%); box-shadow: 0 0 28px #e6b82f22; }
+.m3-champion > span { font-size: 42px; }
+.m3-champion small { color: #7fabc8; font-size: 8px; letter-spacing: 1px; }
+.m3-champion strong { color: #f4ca54; font-size: 13px; line-height: 1.35; }
 
 /* TROFEOS, RANKINGS Y CLIPS */
 .trophy-rankings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 18px 0 22px; }
@@ -4126,9 +4170,20 @@ body[class*="bracket-theme-"] .randomizer-engine .champion-media > span { border
     .team-standing-row { grid-template-columns: 38px minmax(0, 1fr); }
     .team-standing-row small { grid-column: 2; }
 }
+@media (max-width: 980px) {
+    .m3-overview { grid-template-columns: 1fr; }
+    .m3-playoffs { grid-template-columns: 1fr; }
+    .m3-playoff-arrow { transform: rotate(90deg); }
+}
 @media (max-width: 520px) {
     .team-setup-grid, .trophy-rankings { grid-template-columns: 1fr; }
     .team-setup-heading { flex-direction: column; }
+    .m3-metrics { grid-template-columns: 1fr 1fr; gap: 12px 0; }
+    .m3-round { grid-template-columns: 1fr; }
+    .m3-round-title { border-right: 0; border-bottom: 1px solid #24618b; }
+    .m3-round-matches { grid-template-columns: 1fr; }
+    .m3-standings { overflow-x: auto; }
+    .m3-standing-head, .m3-standing-row { min-width: 650px; }
 }
 
 /* El resultado del randomizer muestra el icono compacto y el nombre debajo. */
