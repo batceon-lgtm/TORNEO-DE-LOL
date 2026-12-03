@@ -80,7 +80,7 @@ function registerModulePlacements(module, byId) {
         });
 }
 
-function calculateStandings(roster = getPlayers(), source = getTournamentState()) {
+function calculateStandings(roster = getPlayers().slice(0, 8), source = getTournamentState()) {
     const state = Array.isArray(source) ? getTournamentState() : source;
     const scoredModules = TOURNAMENT_MODULES.filter(item => item.enabled && item.id !== "module-3");
     const matches = Array.isArray(source) ? source : scoredModules.flatMap(module => [

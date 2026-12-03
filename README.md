@@ -32,7 +32,7 @@ La clave pública aparece en el código del sitio, como es normal en una aplicac
 
 ## Reglas provisionales
 
-La configuración actual está centralizada en `TOURNAMENT_CONFIG`: victoria = 3 puntos y derrota = 0 puntos. La clasificación ordena por puntos, victorias y conserva el orden de registro como desempate estable hasta definir una regla adicional.
+La configuración actual está centralizada en `TOURNAMENT_CONFIG`: victoria = 3 puntos y derrota = 0 puntos. La liga 2VS2 muestra esos puntos en su propia clasificación y usa el enfrentamiento directo como desempate. La clasificación general ordena por puntos, victorias y conserva el orden de registro como desempate estable hasta definir una regla adicional.
 
 Los módulos no aplican eliminación ni pases automáticos: cada cruce se prepara y se edita manualmente. Un cruce con un solo participante no suma estadísticas. Reiniciar los brackets pide confirmación y borra resultados, cruces y progreso, conservando jugadores, perfiles, banners, ruleta y randomizer.
 

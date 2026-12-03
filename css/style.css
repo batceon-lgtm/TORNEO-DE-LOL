@@ -4106,7 +4106,7 @@ body[class*="bracket-theme-"] .randomizer-engine .champion-media > span { border
 .m3-round-matches { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .m3-round .team-match { margin: 0; }
 .m3-standings { overflow: hidden; border: 1px solid #2f5877; border-radius: 9px; background: #061426; }
-.m3-standing-head, .m3-standing-row { display: grid; grid-template-columns: 56px minmax(220px, 1fr) repeat(3, 55px) 105px; gap: 8px; align-items: center; padding: 11px 14px; }
+.m3-standing-head, .m3-standing-row { display: grid; grid-template-columns: 56px minmax(220px, 1fr) repeat(4, 55px) 105px; gap: 8px; align-items: center; padding: 11px 14px; }
 .m3-standing-head { background: #123a59; color: #8ec9ef; font-size: 8px; font-weight: 900; letter-spacing: 1px; }
 .m3-standing-row { border-top: 1px solid #ffffff10; color: #dcebf6; font-size: 11px; }
 .m3-standing-row:hover { background: #0e2b43; }

@@ -113,6 +113,17 @@ if (!savedRoster) {
     writeStoredJSON(SAVED_PLAYERS_STORAGE_KEY, savedRoster);
 }
 
+// El módulo 3 utiliza diez participantes. Añadir los nuevos integrantes a la
+// lista fija sin reemplazar los perfiles que ya existen en cada navegador.
+const REQUIRED_SAVED_PLAYERS = ["Cafe", "Masa", "Meilin", "Richard", "Myles", "Chato", "Kevo", "Raquel", "Acuari", "David"];
+let savedRosterExpanded = false;
+REQUIRED_SAVED_PLAYERS.forEach(name => {
+    if (savedRoster.some(player => player.name.trim().toLocaleLowerCase() === name.toLocaleLowerCase())) return;
+    savedRoster.push(copyPlayerCollection([{ name }])[0]);
+    savedRosterExpanded = true;
+});
+if (savedRosterExpanded) writeStoredJSON(SAVED_PLAYERS_STORAGE_KEY, savedRoster);
+
 if (!customRoster) {
     // El modo editable empieza limpio para que se puedan registrar otros jugadores.
     customRoster = [];
@@ -518,7 +529,9 @@ const BANNERS = [
         name: "Masa",
         image: "assets/banners/Masa.png",
         theme: "masa",
-        sound: "assets/sounds/masa.mp3"
+        // Cambiar la versión cuando se reemplace la canción para evitar que
+        // GitHub Pages o el navegador reutilicen el MP3 anterior en caché.
+        sound: "assets/sounds/masa.mp3?v=2"
     },
 
     {

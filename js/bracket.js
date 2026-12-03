@@ -47,9 +47,10 @@ function getModule3Standings(module) {
         const matches = leagueMatches.filter(match => match.teamIds?.includes(team.id));
         const played = matches.filter(match => match.winnerId).length;
         const wins = matches.filter(match => match.winnerId === team.id).length;
-        return { teamId: team.id, index, played, wins, losses: played - wins };
+        return { teamId: team.id, index, played, wins, losses: played - wins, points: wins * TOURNAMENT_CONFIG.pointsWin };
     });
     return rows.sort((left, right) => {
+        if (right.points !== left.points) return right.points - left.points;
         if (right.wins !== left.wins) return right.wins - left.wins;
         const direct = leagueMatches.find(match => match.winnerId && match.teamIds?.includes(left.teamId) && match.teamIds?.includes(right.teamId));
         if (direct?.winnerId === left.teamId) return -1;
@@ -354,11 +355,11 @@ function teamBracketMarkup(module) {
     return `${teamSetupMarkup(module)}<section class="m3-tournament" aria-label="Torneo 2 VS 2 ARAM">
         <header class="m3-overview"><div><span class="eyebrow">TORNEO DE APERTURA</span><h4>2 VS 2 <em>ARAM</em></h4><p>Cinco parejas compiten en una liga completa. Los cuatro mejores equipos avanzan a eliminación directa.</p></div>
             <div class="m3-metrics"><span><b>10</b>JUGADORES</span><span><b>5</b>EQUIPOS</span><span><b>4</b>PARTIDAS MÍN.</span><span><b>13</b>EN TOTAL</span></div></header>
-        <div class="m3-rules"><strong>REGLAS DE VICTORIA</strong><span>🔥 PRIMERA SANGRE</span><span>🏰 PRIMERA TORRE</span><span>⚔ 100 SÚBDITOS (CS)</span><span>👥 EQUIPOS DE 2</span></div>
+        <div class="m3-rules"><strong>REGLAS DE VICTORIA</strong><span>🔥 PRIMERA SANGRE</span><span>🏰 PRIMERA TORRE</span><span>⚔ 100 SÚBDITOS (CS)</span><span>👥 EQUIPOS DE 2</span><span>🏅 3 PUNTOS POR VICTORIA</span></div>
         <div class="m3-phase-heading"><span>FASE 1</span><div><h4>LIGA · TODOS CONTRA TODOS</h4><p>Cada equipo juega cuatro partidas y descansa una ronda.</p></div></div>
         <div class="m3-rounds">${rounds}</div>
-        <div class="m3-phase-heading"><span>FASE 2</span><div><h4>CLASIFICACIÓN</h4><p>Las cuatro mejores parejas avanzan. Los empates se resuelven por enfrentamiento directo.</p></div></div>
-        <div class="m3-standings"><div class="m3-standing-head"><span>POS.</span><span>EQUIPO</span><span>PJ</span><span>PG</span><span>PP</span><span>ESTADO</span></div>${standings.map((row, index) => `<div class="m3-standing-row ${index === 4 ? "is-eliminated" : ""}"><b>${index + 1}º</b><strong>${escapeHTML(teamLabel(module, row.teamId))}</strong><span>${row.played}</span><span>${row.wins}</span><span>${row.losses}</span><small>${index < 4 ? (leagueComplete ? "CLASIFICADO" : "TOP 4") : (leagueComplete ? "ELIMINADO" : "5.º")}</small></div>`).join("")}</div>
+        <div class="m3-phase-heading"><span>FASE 2</span><div><h4>CLASIFICACIÓN</h4><p>Cada victoria entrega ${TOURNAMENT_CONFIG.pointsWin} puntos. Las cuatro mejores parejas avanzan y los empates se resuelven por enfrentamiento directo.</p></div></div>
+        <div class="m3-standings"><div class="m3-standing-head"><span>POS.</span><span>EQUIPO</span><span>PJ</span><span>PG</span><span>PP</span><span>PTS</span><span>ESTADO</span></div>${standings.map((row, index) => `<div class="m3-standing-row ${index === 4 ? "is-eliminated" : ""}"><b>${index + 1}º</b><strong>${escapeHTML(teamLabel(module, row.teamId))}</strong><span>${row.played}</span><span>${row.wins}</span><span>${row.losses}</span><span>${row.points}</span><small>${index < 4 ? (leagueComplete ? "CLASIFICADO" : "TOP 4") : (leagueComplete ? "ELIMINADO" : "5.º")}</small></div>`).join("")}</div>
         <div class="m3-phase-heading"><span>FASE 3</span><div><h4>SEMIFINALES Y GRAN FINAL</h4><p>1.º contra 4.º y 2.º contra 3.º. Los ganadores disputan el campeonato.</p></div></div>
         <div class="m3-playoffs"><div class="m3-semis">${teamMatchMarkup(module, mainOne, "SEMIFINAL 1 · 1.º VS 4.º")}${teamMatchMarkup(module, mainTwo, "SEMIFINAL 2 · 2.º VS 3.º")}</div><div class="m3-playoff-arrow" aria-hidden="true">➜</div>${teamMatchMarkup(module, final, "GRAN FINAL")}<div class="m3-champion ${final?.winnerId ? "is-decided" : ""}"><span aria-hidden="true">🏆</span><small>CAMPEÓN DEL TORNEO</small><strong>${escapeHTML(champion)}</strong></div></div>
     </section>`;
@@ -494,7 +495,9 @@ function renderBracket() {
             ${module.created && module.matches.find(match => match.id === "module-3-final-1")?.winnerId ? `<div class="module-winners"><span class="eyebrow">CAMPEONES DEL MÓDULO 3</span><div class="winner-list"><span class="winner-chip">🏆 ${escapeHTML(teamLabel(module, module.matches.find(match => match.id === "module-3-final-1")?.winnerId))}</span></div></div>` : ""}`;
         return;
     }
-    const roster = getPlayers();
+    // Acuari y David completan el torneo 2VS2; los dos módulos 1VS1
+    // conservan los ocho participantes originales.
+    const roster = getPlayers().slice(0, 8);
     const progress = getModuleProgress(module);
     const used = new Set(module.matches.flatMap(match => match.playerIds).filter(Boolean));
     const available = roster.filter(player => !used.has(player.id));
