@@ -282,6 +282,9 @@ const BALANCED_DUO_TIERS = {
 const balancedDuosButton = document.getElementById("balancedDuosButton");
 const balancedDuosReset = document.getElementById("balancedDuosReset");
 const balancedDuosList = document.getElementById("balancedDuosList");
+const spinRoulette2v2Button = document.getElementById("spinRoulette2v2Button");
+const resetRoulette2v2Button = document.getElementById("resetRoulette2v2Button");
+let roulette2v2Spinning = false;
 let balancedDuosMode = localStorage.getItem("torneo-balanced-duos-mode") || "sc-ab";
 function render2v2Wheel() {
     const wheel = document.getElementById("roulette2v2Wheel");
@@ -333,6 +336,15 @@ function restoreBalancedDuos() {
     try { const ids = JSON.parse(localStorage.getItem("torneo-balanced-duos") || "[]"); const byId = new Map(getPlayers().map(p => [p.id, p])); renderBalancedDuos(ids.map(pair => pair.map(id => byId.get(id))).filter(pair => pair.length === 2 && pair.every(Boolean))); } catch { renderBalancedDuos([]); }
 }
 balancedDuosButton?.addEventListener("click", generateBalancedDuos);
+spinRoulette2v2Button?.addEventListener("click", () => {
+    if (roulette2v2Spinning) return;
+    const wheel = document.getElementById("roulette2v2Wheel");
+    roulette2v2Spinning = true;
+    if (spinRoulette2v2Button) spinRoulette2v2Button.disabled = true;
+    if (wheel) { wheel.style.transition = "transform 4.8s cubic-bezier(.12,.72,.18,1)"; wheel.style.transform = `rotate(${2160 + Math.floor(Math.random() * 360)}deg)`; }
+    setTimeout(() => { generateBalancedDuos(); roulette2v2Spinning = false; if (spinRoulette2v2Button) spinRoulette2v2Button.disabled = false; }, 4900);
+});
+resetRoulette2v2Button?.addEventListener("click", () => { const wheel = document.getElementById("roulette2v2Wheel"); if (wheel) { wheel.style.transition = "none"; wheel.style.transform = "rotate(0deg)"; } localStorage.removeItem("torneo-balanced-duos"); renderBalancedDuos([]); const resultLabel = document.getElementById("roulette2v2Result"); if (resultLabel) resultLabel.textContent = "—"; });
 balancedDuosReset?.addEventListener("click", () => { localStorage.removeItem("torneo-balanced-duos"); renderBalancedDuos([]); const resultLabel = document.getElementById("roulette2v2Result"); if (resultLabel) resultLabel.textContent = "—"; });
 document.querySelectorAll("[data-balanced-mode]").forEach(button => button.addEventListener("click", () => {
     balancedDuosMode = button.dataset.balancedMode;
