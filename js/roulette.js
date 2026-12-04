@@ -24,9 +24,11 @@ function initializeRoulette() {
     rouletteRun++;
     cancelAnimationFrame(rouletteFrame);
     rouletteSpinning = false;
-    roulettePlayers = getPlayers();
+    // La ruleta general es exclusivamente 1v1: Acuari y David pertenecen al 2v2.
+    roulettePlayers = getPlayers().slice(0, 8);
     const saved = getTournamentState().roulette;
-    rouletteSelected = saved.selectedIds;
+    const playerIds = new Set(roulettePlayers.map(player => player.id));
+    rouletteSelected = saved.selectedIds.filter(id => playerIds.has(id));
     rouletteWheel.style.transform = `rotate(${saved.rotation}deg)`;
     renderRouletteWheel();
     renderRouletteSelected();
@@ -36,7 +38,7 @@ function initializeRoulette() {
     updateRouletteButton();
     // No abrir el resumen ni intentar audio al cargar otra sección. El resumen
     // solo aparece al terminar un sorteo mientras la Ruleta está visible.
-    if (roulettePlayers.length === MAX_PLAYERS && rouletteSelected.length === roulettePlayers.length
+    if (roulettePlayers.length === 8 && rouletteSelected.length === roulettePlayers.length
         && document.getElementById("roulette")?.classList.contains("active")) showRouletteBannerReveal();
 }
 
