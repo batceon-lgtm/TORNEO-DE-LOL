@@ -23,6 +23,7 @@ const ROULETTE_COLORS = ["#bd3040", "#1d3557", "#e9c46a", "#457b9d", "#a63862", 
 function initializeRoulette() {
     rouletteRun++;
     cancelAnimationFrame(rouletteFrame);
+    stopRouletteSpinSound();
     rouletteSpinning = false;
     // La ruleta general es exclusivamente 1v1: Acuari y David pertenecen al 2v2.
     roulettePlayers = getPlayers().slice(0, 8);
@@ -219,6 +220,7 @@ function spinRoulette() {
     const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 250 : 5200;
     const run = ++rouletteRun;
     rouletteSpinning = true;
+    startRouletteSpinSound();
     updateRouletteButton();
     document.querySelector(".roulette-result-label").textContent = "SORTEANDO";
     rouletteResultName.textContent = "…";
@@ -229,6 +231,7 @@ function spinRoulette() {
         rouletteWheel.style.transform = `rotate(${from + distance * rouletteTravel(t)}deg)`;
         if (t < 1) { rouletteFrame = requestAnimationFrame(frame); return; }
         rouletteSpinning = false;
+        stopRouletteSpinSound();
         const next = getTournamentState();
         const newSelectedIds = [...rouletteSelected, ...selectedPlayers.map(player => player.id)];
         next.roulette = { selectedIds: newSelectedIds, lastId: selectedPlayers[selectedPlayers.length - 1].id, rotation: target };

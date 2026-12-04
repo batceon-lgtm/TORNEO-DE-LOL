@@ -9,6 +9,7 @@ const SAVED_PLAYERS_STORAGE_KEY = "torneoLOL_saved_players_v1";
 const CUSTOM_PLAYERS_STORAGE_KEY = "torneoLOL_custom_players_v1";
 const SAVED_PLAYERS_MODE_KEY = "torneoLOL_saved_players_active_v1";
 const SAVED_ROSTER_BANNERS_VERSION_KEY = "torneoLOL_saved_roster_banners_v1";
+const SAVED_ROSTER_PROFILES_VERSION_KEY = "torneoLOL_saved_roster_profiles_v1";
 
 
 /* =========================================
@@ -176,9 +177,11 @@ const modalPlayerName =
 
 const modalSummonerName =
     document.getElementById("modalSummonerName");
+const modalTier = document.getElementById("modalTier");
 
 const modalLastRank =
     document.getElementById("modalLastRank");
+const modalRankEmblem = document.getElementById("modalRankEmblem");
 
 const modalRankSeason =
     document.getElementById("modalRankSeason");
@@ -571,6 +574,13 @@ const BANNERS = [
         image: "assets/banners/Richard.png",
         theme: "richard",
         sound: "assets/sounds/richard.mp3"
+    },
+    {
+        id: "acuari",
+        name: "Acuari",
+        image: "assets/banners/Acuari.png",
+        theme: "acuari",
+        sound: "assets/sounds/acuari.mp3"
     }
 
 ];
@@ -583,7 +593,8 @@ const DEFAULT_SAVED_BANNERS = {
     myles: "myles",
     chato: "chato",
     kevo: "evan",
-    raquel: "raquel"
+    raquel: "raquel",
+    acuari: "acuari"
 };
 
 let savedRosterBannersUpdated = false;
@@ -610,6 +621,20 @@ if (savedRosterBannersUpdated) {
     }
 }
 localStorage.setItem(SAVED_ROSTER_BANNERS_VERSION_KEY, "1");
+
+// Aplicar la ficha enviada una sola vez: las ediciones posteriores quedan intactas.
+if (localStorage.getItem(SAVED_ROSTER_PROFILES_VERSION_KEY) !== "1") {
+    savedRoster = savedRoster.map(player => {
+        const profile = SAVED_PLAYER_PROFILE_DATA[player.name.trim().toLocaleLowerCase()];
+        return profile ? { ...player, ...profile, champions: [...profile.champions] } : player;
+    });
+    writeStoredJSON(SAVED_PLAYERS_STORAGE_KEY, savedRoster);
+    if (savedRosterActive) {
+        players = copyPlayerCollection(savedRoster);
+        writeStoredJSON(PLAYERS_STORAGE_KEY, players);
+    }
+    localStorage.setItem(SAVED_ROSTER_PROFILES_VERSION_KEY, "1");
+}
 
 /* =========================================
    CARGAR DESDE LOCALSTORAGE
@@ -689,7 +714,7 @@ function syncSavedRosterControls() {
 
     const editProfileButton = document.getElementById("editProfileButton");
     const deletePlayerButton = document.getElementById("deletePlayerButton");
-    if (editProfileButton) editProfileButton.hidden = savedRosterActive;
+    if (editProfileButton) editProfileButton.hidden = false;
     if (deletePlayerButton) deletePlayerButton.hidden = savedRosterActive;
     if (changeBannerButton) changeBannerButton.hidden = false;
 }
@@ -1302,6 +1327,21 @@ function addPlayer() {
    ABRIR PERFIL
 ========================================= */
 
+function renderProfileChampion(target, championName) {
+    const name = championName || "Sin registrar";
+    target.replaceChildren();
+    if (CHAMPION_IMAGES[name]) {
+        const icon = document.createElement("img");
+        icon.src = CHAMPION_IMAGES[name];
+        icon.alt = "";
+        icon.loading = "lazy";
+        target.appendChild(icon);
+    }
+    const label = document.createElement("span");
+    label.textContent = name;
+    target.appendChild(label);
+}
+
 function openPlayerModal(index) {
 
     const player =
@@ -1388,6 +1428,16 @@ updateSelectedPlayerBanner();
             "Sin registrar";
 
     }
+    if (modalTier) {
+        modalTier.textContent = player.tier ? `TIER ${player.tier}` : "";
+        modalTier.hidden = !player.tier;
+    }
+    if (modalRankEmblem) {
+        const rankName = (player.lastRank || "").split(" ")[0].toLocaleLowerCase();
+        const rankInitial = { hierro: "H", plata: "P", oro: "O", platino: "P", esmeralda: "E", diamante: "D" }[rankName] || "";
+        modalRankEmblem.dataset.rank = rankName;
+        modalRankEmblem.textContent = rankInitial;
+    }
 
 
     /* -------------------------------------
@@ -1408,11 +1458,7 @@ updateSelectedPlayerBanner();
     ------------------------------------- */
 
     if (modalMainChampion) {
-
-        modalMainChampion.textContent =
-            player.mainChampion ||
-            "Sin registrar";
-
+        renderProfileChampion(modalMainChampion, player.mainChampion);
     }
 
 
@@ -1428,31 +1474,13 @@ updateSelectedPlayerBanner();
             : ["", "", ""];
 
 
-    if (modalChampion1) {
-
-        modalChampion1.textContent =
-            champions[0] ||
-            "Sin registrar";
-
-    }
+    if (modalChampion1) renderProfileChampion(modalChampion1, champions[0]);
 
 
-    if (modalChampion2) {
-
-        modalChampion2.textContent =
-            champions[1] ||
-            "Sin registrar";
-
-    }
+    if (modalChampion2) renderProfileChampion(modalChampion2, champions[1]);
 
 
-    if (modalChampion3) {
-
-        modalChampion3.textContent =
-            champions[2] ||
-            "Sin registrar";
-
-    }
+    if (modalChampion3) renderProfileChampion(modalChampion3, champions[2]);
 
 
     /* -------------------------------------
@@ -1464,6 +1492,7 @@ updateSelectedPlayerBanner();
         modalPrimaryRole.textContent =
             player.primaryRole ||
             "Sin registrar";
+        modalPrimaryRole.dataset.role = player.primaryRole || "";
 
     }
 
@@ -1473,6 +1502,7 @@ updateSelectedPlayerBanner();
         modalSecondaryRole.textContent =
             player.secondaryRole ||
             "Sin registrar";
+        modalSecondaryRole.dataset.role = player.secondaryRole || "";
 
     }
 
@@ -1703,7 +1733,6 @@ profileForm.innerHTML = `<div class="profile-edit-grid">${PROFILE_FIELDS.map(([k
     <button type="button" class="secondary-button" id="cancelProfileEdit">CANCELAR</button></div>`;
 
 document.getElementById("editProfileButton").addEventListener("click", () => {
-    if (savedRosterActive) return;
     const player = players[selectedPlayerIndex];
     if (!player) return;
     profileForm.hidden = !profileForm.hidden;
@@ -1721,7 +1750,6 @@ document.getElementById("cancelProfileEdit").addEventListener("click", () => {
 });
 profileForm.addEventListener("submit", event => {
     event.preventDefault();
-    if (savedRosterActive) return;
     const player = players[selectedPlayerIndex];
     if (!player) return;
     PROFILE_FIELDS.forEach(([key, , max]) => {

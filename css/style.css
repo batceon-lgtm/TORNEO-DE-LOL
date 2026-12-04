@@ -792,6 +792,7 @@ body {
 .player-card[data-banner-theme="chato"] { --player-theme-accent: #4e96ff; }
 .player-card[data-banner-theme="evan"] { --player-theme-accent: #ff4d61; }
 .player-card[data-banner-theme="raquel"] { --player-theme-accent: #b077ff; }
+.player-card[data-banner-theme="acuari"] { --player-theme-accent: #44aaff; }
 .player-card[data-banner-theme="cafe"],
 .player-card[data-banner-theme="masa"],
 .player-card[data-banner-theme="meilin"],
@@ -799,7 +800,8 @@ body {
 .player-card[data-banner-theme="myles"],
 .player-card[data-banner-theme="chato"],
 .player-card[data-banner-theme="evan"],
-.player-card[data-banner-theme="raquel"] {
+.player-card[data-banner-theme="raquel"],
+.player-card[data-banner-theme="acuari"] {
     border-left: 3px solid var(--player-theme-accent);
 }
 
@@ -2976,6 +2978,77 @@ body.modal-open {
     aspect-ratio: 1;
     margin: 20px auto 30px;
 }
+
+/* Acuari: azul metálico intenso y blanco. */
+.player-theme-acuari {
+    --theme-primary: #247fe1;
+    --theme-accent: #e4f4ff;
+    --theme-bg: linear-gradient(145deg, #092a52, #051425 56%, #020810);
+    --theme-bg-soft: rgba(77, 163, 242, 0.14);
+}
+
+.player-tier {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 9px;
+    border: 1px solid currentColor;
+    border-radius: 3px;
+    color: var(--theme-accent, #8ec8ff);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: .12em;
+}
+.player-tier[hidden] { display: none; }
+
+.rank-emblem {
+    display: inline-grid;
+    place-items: center;
+    width: 25px;
+    height: 25px;
+    margin-left: 8px;
+    border: 2px solid currentColor;
+    border-radius: 5px;
+    color: #cdd7e4;
+    background: linear-gradient(135deg, #344255, #0b1828);
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1;
+}
+.rank-emblem[data-rank="hierro"] { color: #a8a5a0; }
+.rank-emblem[data-rank="plata"] { color: #d1d9e1; }
+.rank-emblem[data-rank="oro"] { color: #f6cb62; }
+.rank-emblem[data-rank="platino"] { color: #6de0db; }
+.rank-emblem[data-rank="esmeralda"] { color: #61dc9f; }
+.rank-emblem[data-rank="diamante"] { color: #8ab5ff; }
+.champion-profile img,
+.main-champion-profile img {
+    width: 29px;
+    height: 29px;
+    margin-right: 7px;
+    border-radius: 4px;
+    object-fit: cover;
+    vertical-align: middle;
+}
+.champion-profile span { vertical-align: middle; }
+.champion-profile span { min-width: 0; overflow-wrap: anywhere; }
+.main-champion-profile strong { display: flex; align-items: center; }
+
+.profile-role::before {
+    display: inline-grid;
+    place-items: center;
+    width: 21px;
+    height: 21px;
+    margin-right: 6px;
+    border: 1px solid var(--theme-primary, #408df0);
+    border-radius: 3px;
+    color: var(--theme-accent, #8ec8ff);
+    vertical-align: middle;
+}
+.profile-role[data-role="TOP"]::before { content: "↑"; }
+.profile-role[data-role="JUNGLE"]::before { content: "✦"; }
+.profile-role[data-role="MID"]::before { content: "◆"; }
+.profile-role[data-role="ADC"]::before { content: "➶"; }
+.profile-role[data-role="SUPPORT"]::before { content: "+"; }
 
 .banner-option.is-selected {
     border-color: #f0c85e;

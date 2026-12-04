@@ -141,6 +141,7 @@ function roulette2v2Render() {
 function roulette2v2Initialize() {
     roulette2v2Run++;
     cancelAnimationFrame(roulette2v2Frame);
+    stopRouletteSpinSound();
     roulette2v2Spinning = false;
     roulette2v2Players = getPlayers().filter(player => roulette2v2Tier(player));
     roulette2v2State = roulette2v2Read();
@@ -168,6 +169,7 @@ function roulette2v2SpinWheel() {
     const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 250 : 5200;
     const run = ++roulette2v2Run;
     roulette2v2Spinning = true;
+    startRouletteSpinSound();
     roulette2v2Render();
     const start = performance.now();
     function frame(now) {
@@ -176,6 +178,7 @@ function roulette2v2SpinWheel() {
         roulette2v2Wheel.style.transform = `rotate(${from + distance * rouletteTravel(progress)}deg)`;
         if (progress < 1) { roulette2v2Frame = requestAnimationFrame(frame); return; }
         roulette2v2Spinning = false;
+        stopRouletteSpinSound();
         roulette2v2State.pairs.push(pair.map(player => player.id));
         roulette2v2State.rotation = target;
         roulette2v2Save();
