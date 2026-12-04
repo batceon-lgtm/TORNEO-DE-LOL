@@ -214,6 +214,15 @@ let selectedPlayerIndex = null;
 ========================================= */
 
 let currentPlayerSound = null;
+function freshSoundUrl(soundPath) {
+    if (!soundPath) return "";
+    // El nombre del archivo identifica la canción del banner. El timestamp
+    // evita que el navegador reutilice una copia vieja cuando el archivo se
+    // reemplaza en la carpeta `assets/sounds` con el mismo nombre.
+    const separator = soundPath.includes("?") ? "&" : "?";
+    return `${soundPath}${separator}v=${Date.now()}`;
+}
+
 function playPlayerBannerSound() {
 
     /* Detener sonido anterior */
@@ -255,7 +264,7 @@ function playPlayerBannerSound() {
     /* Crear audio */
 
     currentPlayerSound =
-        new Audio(banner.sound);
+        new Audio(freshSoundUrl(banner.sound));
 
 
     /* Volumen */
@@ -529,9 +538,7 @@ const BANNERS = [
         name: "Masa",
         image: "assets/banners/Masa.png",
         theme: "masa",
-        // Cambiar la versión cuando se reemplace la canción para evitar que
-        // GitHub Pages o el navegador reutilicen el MP3 anterior en caché.
-        sound: "assets/sounds/masa.mp3?v=2"
+        sound: "assets/sounds/masa.mp3"
     },
 
     {
