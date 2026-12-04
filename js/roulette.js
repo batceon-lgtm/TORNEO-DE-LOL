@@ -283,6 +283,19 @@ const balancedDuosButton = document.getElementById("balancedDuosButton");
 const balancedDuosReset = document.getElementById("balancedDuosReset");
 const balancedDuosList = document.getElementById("balancedDuosList");
 let balancedDuosMode = localStorage.getItem("torneo-balanced-duos-mode") || "sc-ab";
+function render2v2Wheel() {
+    const wheel = document.getElementById("roulette2v2Wheel");
+    if (!wheel) return;
+    wheel.querySelector(".roulette-labels")?.remove();
+    const players = getPlayers();
+    const step = 360 / players.length;
+    const colors = ["#bd3040", "#1d3557", "#e9c46a", "#457b9d", "#a63862", "#254b75", "#bc8b36", "#27676c", "#774c9e", "#8b5e34"];
+    wheel.style.background = `conic-gradient(${players.map((_, i) => `${colors[i]} ${i * step}deg ${(i + 1) * step}deg`).join(",")})`;
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 420 420"); svg.setAttribute("class", "roulette-labels"); svg.setAttribute("aria-hidden", "true");
+    players.forEach((player, i) => { const angle = (i + .5) * step, rad = angle * Math.PI / 180; const text = document.createElementNS("http://www.w3.org/2000/svg", "text"); text.setAttribute("transform", `translate(${210 + Math.sin(rad) * 142} ${210 - Math.cos(rad) * 142}) rotate(${angle - 90 + (angle > 180 ? 180 : 0)})`); text.setAttribute("text-anchor", "middle"); text.setAttribute("dominant-baseline", "middle"); text.setAttribute("fill", "#fff"); text.setAttribute("class", "roulette-player-label"); text.textContent = player.name; svg.appendChild(text); });
+    wheel.appendChild(svg);
+}
 function shuffleBalanced(list) {
     const copy = [...list];
     for (let i = copy.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [copy[i], copy[j]] = [copy[j], copy[i]]; }
@@ -302,7 +315,7 @@ function generateBalancedDuos() {
         const trial = [];
         while (remaining.length) {
             const first = remaining.shift();
-            const index = remaining.findIndex(player => !((BALANCED_DUO_TIERS[first.name] === "S" && BALANCED_DUO_TIERS[player.name] === "A") || (BALANCED_DUO_TIERS[first.name] === "A" && BALANCED_DUO_TIERS[player.name] === "S")));
+            const index = remaining.findIndex(player => { const a = BALANCED_DUO_TIERS[first.name], b = BALANCED_DUO_TIERS[player.name]; return !(a === "S" && (b === "S" || b === "A")) && !(b === "S" && (a === "S" || a === "A")) && !(a === "C" && b === "C"); });
             if (index < 0) break;
             trial.push([first, ...remaining.splice(index, 1)]);
         }
@@ -313,11 +326,7 @@ function generateBalancedDuos() {
     renderBalancedDuos(result);
     const wheel = document.getElementById("roulette2v2Wheel");
     const resultLabel = document.getElementById("roulette2v2Result");
-    if (wheel) {
-        const colors = ["#bd3040", "#1d3557", "#e9c46a", "#457b9d", "#a63862"];
-        wheel.style.background = `conic-gradient(${colors.map((color, i) => `${color} ${i * 72}deg ${(i + 1) * 72}deg`).join(",")})`;
-        wheel.style.transform = `rotate(${Math.floor(Math.random() * 360)}deg)`;
-    }
+    if (wheel) wheel.style.transform = `rotate(${Math.floor(Math.random() * 360)}deg)`;
     if (resultLabel) resultLabel.textContent = result.length ? result[0].map(player => player.name).join(" + ") : "—";
 }
 function restoreBalancedDuos() {
@@ -332,9 +341,11 @@ document.querySelectorAll("[data-balanced-mode]").forEach(button => button.addEv
     document.getElementById("balancedDuosTitle").textContent = balancedDuosMode === "sa-bc" ? "S + A / B + C" : "S + C / A + B";
 }));
 document.addEventListener("DOMContentLoaded", restoreBalancedDuos);
+document.addEventListener("DOMContentLoaded", render2v2Wheel);
 document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll("[data-balanced-mode]").forEach(button => button.classList.toggle("is-active", button.dataset.balancedMode === balancedDuosMode));
     const title = document.getElementById("balancedDuosTitle");
     if (title) title.textContent = balancedDuosMode === "sa-bc" ? "S + A / B + C" : "S + C / A + B";
 });
 document.addEventListener("tournament:changed", restoreBalancedDuos);
+document.addEventListener("tournament:changed", render2v2Wheel);
