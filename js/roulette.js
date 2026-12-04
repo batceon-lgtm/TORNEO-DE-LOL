@@ -270,3 +270,43 @@ document.addEventListener("tournament:changed", event => {
         initializeRoulette();
     }
 });
+
+// Ruleta exclusiva de 2v2: mezcla solamente parejas S+C y A+B.
+const BALANCED_DUO_TIERS = {
+    Masa: "S", David: "S", Acuari: "C", Kevo: "C",
+    Meilin: "A", Raquel: "A", Richard: "A", Cafe: "B", Myles: "B", Chato: "B"
+};
+const balancedDuosButton = document.getElementById("balancedDuosButton");
+const balancedDuosReset = document.getElementById("balancedDuosReset");
+const balancedDuosList = document.getElementById("balancedDuosList");
+function shuffleBalanced(list) {
+    const copy = [...list];
+    for (let i = copy.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [copy[i], copy[j]] = [copy[j], copy[i]]; }
+    return copy;
+}
+function renderBalancedDuos(duos = []) {
+    if (!balancedDuosList) return;
+    balancedDuosList.innerHTML = duos.length ? duos.map((duo, i) => `<article class="balanced-duo-card"><span>EQUIPO ${i + 1}</span><strong>${escapeHTML(duo[0].name)} + ${escapeHTML(duo[1].name)}</strong><small>${duo.map(p => BALANCED_DUO_TIERS[p.name] || "?").join(" + ")}</small></article>`).join("") : '<p class="balanced-duos-empty">Pulsa “Generar dúos 2v2” para crear las parejas.</p>';
+}
+function generateBalancedDuos() {
+    const players = getPlayers();
+    const groups = { S: [], A: [], B: [], C: [] };
+    players.forEach(player => { const tier = BALANCED_DUO_TIERS[player.name]; if (tier) groups[tier].push(player); });
+    if (groups.S.length < groups.C.length || groups.A.length < groups.B.length || groups.S.length + groups.A.length !== groups.B.length + groups.C.length) {
+        renderBalancedDuos([]); return;
+    }
+    const duos = [];
+    const cPool = shuffleBalanced(groups.C), bPool = shuffleBalanced(groups.B);
+    shuffleBalanced(groups.S).forEach((p, i) => duos.push([p, cPool[i]]));
+    shuffleBalanced(groups.A).forEach((p, i) => duos.push([p, bPool[i]]));
+    const result = shuffleBalanced(duos);
+    localStorage.setItem("torneo-balanced-duos", JSON.stringify(result.map(d => d.map(p => p.id))));
+    renderBalancedDuos(result);
+}
+function restoreBalancedDuos() {
+    try { const ids = JSON.parse(localStorage.getItem("torneo-balanced-duos") || "[]"); const byId = new Map(getPlayers().map(p => [p.id, p])); renderBalancedDuos(ids.map(pair => pair.map(id => byId.get(id))).filter(pair => pair.length === 2 && pair.every(Boolean))); } catch { renderBalancedDuos([]); }
+}
+balancedDuosButton?.addEventListener("click", generateBalancedDuos);
+balancedDuosReset?.addEventListener("click", () => { localStorage.removeItem("torneo-balanced-duos"); renderBalancedDuos([]); });
+document.addEventListener("DOMContentLoaded", restoreBalancedDuos);
+document.addEventListener("tournament:changed", restoreBalancedDuos);
