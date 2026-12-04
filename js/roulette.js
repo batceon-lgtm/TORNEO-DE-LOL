@@ -25,7 +25,7 @@ function initializeRoulette() {
     cancelAnimationFrame(rouletteFrame);
     rouletteSpinning = false;
     // La ruleta general es exclusivamente 1v1: Acuari y David pertenecen al 2v2.
-    roulettePlayers = getPlayers();
+    roulettePlayers = getPlayers().slice(0, 8);
     const saved = getTournamentState().roulette;
     const playerIds = new Set(roulettePlayers.map(player => player.id));
     rouletteSelected = saved.selectedIds.filter(id => playerIds.has(id));
@@ -38,7 +38,7 @@ function initializeRoulette() {
     updateRouletteButton();
     // No abrir el resumen ni intentar audio al cargar otra sección. El resumen
     // solo aparece al terminar un sorteo mientras la Ruleta está visible.
-    if (roulettePlayers.length === 10 && rouletteSelected.length === roulettePlayers.length
+    if (roulettePlayers.length === 8 && rouletteSelected.length === roulettePlayers.length
         && document.getElementById("roulette")?.classList.contains("active")) showRouletteBannerReveal();
 }
 
@@ -57,7 +57,7 @@ function hideRouletteBannerReveal() {
 function showRouletteBannerReveal() {
     const overlay = document.getElementById("rouletteBannerReveal");
     const grid = document.getElementById("rouletteBannerGrid");
-    if (!overlay || !grid || roulettePlayers.length !== MAX_PLAYERS) return;
+    if (!overlay || !grid || roulettePlayers.length !== 8) return;
     const card = (id, index) => {
         const player = getPlayerById(id);
         const banner = getPlayerBanner(player);
@@ -211,10 +211,7 @@ function spinRoulette() {
     }
     const forced = forcedPlayer ? [forcedPlayer] : [];
     const selected = forcedPlayer || eligible[randomIndex(eligible.length)];
-    const tier = BALANCED_DUO_TIERS[selected.name];
-    const partnerTiers = tier === "S" ? ["C"] : tier === "C" ? ["S"] : tier === "A" ? ["B"] : ["A"];
-    const partner = eligible.find(player => player.id !== selected.id && partnerTiers.includes(BALANCED_DUO_TIERS[player.name]));
-    const selectedPlayers = partner ? [selected, partner] : [selected];
+    const selectedPlayers = [selected];
     const index = roulettePlayers.findIndex(player => player.id === selected.id);
     const from = getTournamentState().roulette.rotation;
     const target = (360 - (index + 0.5) * 360 / roulettePlayers.length) % 360;
@@ -299,17 +296,17 @@ function generateBalancedDuos() {
     const players = getPlayers();
     const groups = { S: [], A: [], B: [], C: [] };
     players.forEach(player => { const tier = BALANCED_DUO_TIERS[player.name]; if (tier) groups[tier].push(player); });
-    const duos = [];
-    if (balancedDuosMode === "sa-bc") {
-        const left = shuffleBalanced([...groups.S, ...groups.A]);
-        const right = shuffleBalanced([...groups.B, ...groups.C]);
-        if (left.length !== right.length || left.length < 2) { renderBalancedDuos([]); return; }
-        left.forEach((p, i) => duos.push([p, right[i]]));
-    } else {
-        const s = shuffleBalanced(groups.S), c = shuffleBalanced(groups.C), a = shuffleBalanced(groups.A), b = shuffleBalanced(groups.B);
-        if (s.length !== c.length || a.length !== b.length || !s.length || !a.length) { renderBalancedDuos([]); return; }
-        s.forEach((p, i) => duos.push([p, c[i]]));
-        a.forEach((p, i) => duos.push([p, b[i]]));
+    let duos = [];
+    for (let attempt = 0; attempt < 100 && !duos.length; attempt++) {
+        const remaining = shuffleBalanced(players.filter(player => BALANCED_DUO_TIERS[player.name]));
+        const trial = [];
+        while (remaining.length) {
+            const first = remaining.shift();
+            const index = remaining.findIndex(player => !((BALANCED_DUO_TIERS[first.name] === "S" && BALANCED_DUO_TIERS[player.name] === "A") || (BALANCED_DUO_TIERS[first.name] === "A" && BALANCED_DUO_TIERS[player.name] === "S")));
+            if (index < 0) break;
+            trial.push([first, ...remaining.splice(index, 1)]);
+        }
+        if (trial.length * 2 === players.filter(player => BALANCED_DUO_TIERS[player.name]).length) duos = trial;
     }
     const result = shuffleBalanced(duos);
     localStorage.setItem("torneo-balanced-duos", JSON.stringify(result.map(d => d.map(p => p.id))));
