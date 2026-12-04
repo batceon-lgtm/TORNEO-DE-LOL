@@ -15,7 +15,7 @@
 
     <link
         rel="stylesheet"
-        href="css/style.css?v=42"
+        href="css/style.css?v=43"
     >
 
 </head>
@@ -489,7 +489,7 @@
             <div id="rouletteBannerReveal" class="roulette-banner-reveal" hidden role="dialog" aria-modal="true" aria-labelledby="rouletteBannerRevealTitle">
                 <div class="roulette-banner-reveal-panel">
                     <span class="eyebrow">ORDEN DEL SORTEO COMPLETO</span>
-                    <h2 id="rouletteBannerRevealTitle">LOS 10 PARTICIPANTES</h2>
+                    <h2 id="rouletteBannerRevealTitle">LOS 8 PARTICIPANTES</h2>
                     <p>Este es el orden seleccionado por la ruleta.</p>
                     <div id="rouletteBannerGrid" class="roulette-banner-grid"></div>
                 </div>
@@ -499,14 +499,14 @@
         </section>
 
         <section id="roulette-2v2" class="section roulette-section">
-            <div class="roulette-header"><span class="section-kicker">MODALIDAD 2 VS 2 ARAM</span><h2>RULETA 2 VS 2</h2><p>La única restricción: un rango S nunca se empareja con un rango A.</p></div>
+            <div class="roulette-header"><span class="section-kicker">MODALIDAD 2 VS 2 ARAM</span><h2>RULETA 2 VS 2</h2><p>Cada giro forma un dúo. S no puede jugar con S ni A; C no puede jugar con C.</p></div>
             <div class="roulette-container roulette-2v2-wheel-container">
-                <p class="panel-note">Gira para sortear los cinco dúos del torneo.</p>
+                <p id="roulette2v2Hint" class="panel-note" role="status">Preparando participantes…</p>
                 <div class="roulette-wheel-wrapper"><div class="roulette-pointer"></div><div id="roulette2v2Wheel" class="roulette-wheel" role="img" aria-label="Ruleta de dúos 2 VS 2"><div class="roulette-center"><span>2V2</span></div></div></div>
-                <div class="roulette-result"><span class="roulette-result-label">10 PARTICIPANTES · ESPERANDO SORTEO</span><strong id="roulette2v2Result">—</strong></div>
+                <div class="roulette-result" aria-live="polite"><span id="roulette2v2ResultLabel" class="roulette-result-label">ESPERANDO SORTEO</span><strong id="roulette2v2Result">—</strong></div>
                 <div class="roulette-controls"><button id="spinRoulette2v2Button" class="roulette-button" type="button">GIRAR</button><button id="resetRoulette2v2Button" class="roulette-reset-button" type="button">REINICIAR SORTEO</button></div>
+                <div class="roulette-selected roulette-2v2-selected"><div class="roulette-selected-header"><span>DÚOS SELECCIONADOS</span><strong><span id="roulette2v2SelectedCount">0</span>/10</strong></div><div id="roulette2v2SelectedList" class="roulette-selected-list"><div class="roulette-empty">Aún no hay dúos seleccionados.</div></div></div>
             </div>
-            <section class="balanced-duos" aria-labelledby="balancedDuosTitle"><span class="eyebrow">SORTEO EQUILIBRADO</span><h3 id="balancedDuosTitle">DÚOS 2V2</h3><p class="panel-note">S puede jugar con B o C. A puede jugar con B o C. B y C pueden jugar con cualquier rango excepto la combinación S + A.</p><div class="balanced-duos-actions"><button id="balancedDuosButton" class="roulette-button" type="button">GENERAR DÚOS 2V2</button><button id="balancedDuosReset" class="roulette-reset-button" type="button">REINICIAR DÚOS</button></div><div id="balancedDuosList" class="balanced-duos-list" aria-live="polite"></div></section>
         </section>
 
 
@@ -947,7 +947,8 @@
 
     <script src="js/bracket.js?v=33"></script>
 
-    <script src="js/roulette.js?v=22"></script>
+    <script src="js/roulette.js?v=26"></script>
+    <script src="js/roulette-2v2.js?v=1"></script>
 
     <script src="js/randomizer.js?v=25"></script>
 

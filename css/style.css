@@ -3235,6 +3235,14 @@ body.modal-open {
     opacity: .4;
 }
 
+.roulette-2v2-selected { max-width: 650px; }
+.roulette-2v2-pair { display: grid; gap: 6px; min-width: 0; }
+.roulette-2v2-pair .roulette-player-number { color: #85c2ee; opacity: 1; font-size: 10px; letter-spacing: 1.3px; }
+.roulette-2v2-pair strong { color: #fff; font-size: 15px; overflow-wrap: anywhere; }
+.roulette-2v2-pair small { color: #e9c46a; font-size: 10px; letter-spacing: 1px; }
+#roulette-2v2 .roulette-result strong { font-size: clamp(19px, 4vw, 30px); overflow-wrap: anywhere; }
+#roulette-2v2 .roulette-player-label { font-size: 12px; }
+
 
 /* =========================================
    RESPONSIVE
@@ -3643,19 +3651,6 @@ select, .profile-edit-form input, .profile-edit-form textarea { width: 100%; min
 .roulette-continue-button { align-self: flex-end; margin: 18px 0 0; border: 1px solid #73bcff; border-radius: 5px; padding: 13px 25px; background: #1179eb; color: #fff; font-size: 12px; font-weight: 800; letter-spacing: 1.5px; box-shadow: 0 0 22px #168cff66; }
 .roulette-continue-button:hover { background: #3295ff; }
 .roulette-section { position: relative; }
-.balanced-duos { margin: 34px auto 10px; max-width: 980px; padding: 22px; border: 1px solid #315979; border-radius: 10px; background: linear-gradient(145deg,#0b2440cc,#071426ee); box-shadow: 0 0 28px #168cff18; }
-.balanced-duos h3 { margin: 6px 0; color: #fff; letter-spacing: 2px; }
-.balanced-duos-actions { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:18px 0; }
-.balanced-duos-mode { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin:16px 0 4px; }
-.balanced-mode-button { padding:9px 14px; border:1px solid #315979; border-radius:5px; background:#081a30; color:#9fc5e3; font-size:10px; font-weight:800; letter-spacing:.7px; cursor:pointer; }
-.balanced-mode-button.is-active, .balanced-mode-button:hover { border-color:#e9c46a; background:#3b2c14; color:#fff; }
-.balanced-duos-actions button { margin:0; }
-.balanced-duos-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
-.balanced-duo-card { padding:14px; border:1px solid #3d82b9; border-radius:8px; background:#081a30; text-align:center; }
-.balanced-duo-card span,.balanced-duo-card small { display:block; color:#79bdf2; font-size:9px; font-weight:800; letter-spacing:1.4px; }
-.balanced-duo-card strong { display:block; margin:8px 0; color:#fff; font-size:14px; }
-.balanced-duo-card small { color:#e9c46a; }
-.balanced-duos-empty { grid-column:1/-1; color:#8fa9c3; text-align:center; }
 .roulette-fixed-pair-toggle { position: absolute; right: 14px; bottom: 12px; width: 22px; height: 22px; padding: 0; border: 1px solid #72b7ee2a; border-radius: 50%; background: #071a3020; color: #72b7ee4d; font-size: 8px; line-height: 20px; cursor: pointer; opacity: .42; transition: opacity .2s, border-color .2s, color .2s, background .2s; }
 .roulette-fixed-pair-toggle:hover, .roulette-fixed-pair-toggle:focus-visible { opacity: .9; border-color: #72b7eeaa; color: #a9d7ff; background: #0c2b4c; }
 .roulette-fixed-pair-toggle.is-active { opacity: .92; border-color: #e9c46add; color: #f4d77e; background: #3b2c1455; box-shadow: 0 0 14px #e9c46a99, 0 0 26px #e9c46a55; animation: roulette-fixed-pair-pulse 1.5s ease-in-out infinite; }
