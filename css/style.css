@@ -3646,6 +3646,9 @@ select, .profile-edit-form input, .profile-edit-form textarea { width: 100%; min
 .balanced-duos { margin: 34px auto 10px; max-width: 980px; padding: 22px; border: 1px solid #315979; border-radius: 10px; background: linear-gradient(145deg,#0b2440cc,#071426ee); box-shadow: 0 0 28px #168cff18; }
 .balanced-duos h3 { margin: 6px 0; color: #fff; letter-spacing: 2px; }
 .balanced-duos-actions { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:18px 0; }
+.balanced-duos-mode { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin:16px 0 4px; }
+.balanced-mode-button { padding:9px 14px; border:1px solid #315979; border-radius:5px; background:#081a30; color:#9fc5e3; font-size:10px; font-weight:800; letter-spacing:.7px; cursor:pointer; }
+.balanced-mode-button.is-active, .balanced-mode-button:hover { border-color:#e9c46a; background:#3b2c14; color:#fff; }
 .balanced-duos-actions button { margin:0; }
 .balanced-duos-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
 .balanced-duo-card { padding:14px; border:1px solid #3d82b9; border-radius:8px; background:#081a30; text-align:center; }

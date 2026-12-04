@@ -281,6 +281,7 @@ const BALANCED_DUO_TIERS = {
 const balancedDuosButton = document.getElementById("balancedDuosButton");
 const balancedDuosReset = document.getElementById("balancedDuosReset");
 const balancedDuosList = document.getElementById("balancedDuosList");
+let balancedDuosMode = localStorage.getItem("torneo-balanced-duos-mode") || "sc-ab";
 function shuffleBalanced(list) {
     const copy = [...list];
     for (let i = copy.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [copy[i], copy[j]] = [copy[j], copy[i]]; }
@@ -294,13 +295,18 @@ function generateBalancedDuos() {
     const players = getPlayers();
     const groups = { S: [], A: [], B: [], C: [] };
     players.forEach(player => { const tier = BALANCED_DUO_TIERS[player.name]; if (tier) groups[tier].push(player); });
-    if (groups.S.length < groups.C.length || groups.A.length < groups.B.length || groups.S.length + groups.A.length !== groups.B.length + groups.C.length) {
-        renderBalancedDuos([]); return;
-    }
     const duos = [];
-    const cPool = shuffleBalanced(groups.C), bPool = shuffleBalanced(groups.B);
-    shuffleBalanced(groups.S).forEach((p, i) => duos.push([p, cPool[i]]));
-    shuffleBalanced(groups.A).forEach((p, i) => duos.push([p, bPool[i]]));
+    if (balancedDuosMode === "sa-bc") {
+        const left = shuffleBalanced([...groups.S, ...groups.A]);
+        const right = shuffleBalanced([...groups.B, ...groups.C]);
+        if (left.length !== right.length || left.length < 2) { renderBalancedDuos([]); return; }
+        left.forEach((p, i) => duos.push([p, right[i]]));
+    } else {
+        const s = shuffleBalanced(groups.S), c = shuffleBalanced(groups.C), a = shuffleBalanced(groups.A), b = shuffleBalanced(groups.B);
+        if (s.length !== c.length || a.length !== b.length || !s.length || !a.length) { renderBalancedDuos([]); return; }
+        s.forEach((p, i) => duos.push([p, c[i]]));
+        a.forEach((p, i) => duos.push([p, b[i]]));
+    }
     const result = shuffleBalanced(duos);
     localStorage.setItem("torneo-balanced-duos", JSON.stringify(result.map(d => d.map(p => p.id))));
     renderBalancedDuos(result);
@@ -310,5 +316,16 @@ function restoreBalancedDuos() {
 }
 balancedDuosButton?.addEventListener("click", generateBalancedDuos);
 balancedDuosReset?.addEventListener("click", () => { localStorage.removeItem("torneo-balanced-duos"); renderBalancedDuos([]); });
+document.querySelectorAll("[data-balanced-mode]").forEach(button => button.addEventListener("click", () => {
+    balancedDuosMode = button.dataset.balancedMode;
+    localStorage.setItem("torneo-balanced-duos-mode", balancedDuosMode);
+    document.querySelectorAll("[data-balanced-mode]").forEach(item => item.classList.toggle("is-active", item === button));
+    document.getElementById("balancedDuosTitle").textContent = balancedDuosMode === "sa-bc" ? "S + A / B + C" : "S + C / A + B";
+}));
 document.addEventListener("DOMContentLoaded", restoreBalancedDuos);
+document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("[data-balanced-mode]").forEach(button => button.classList.toggle("is-active", button.dataset.balancedMode === balancedDuosMode));
+    const title = document.getElementById("balancedDuosTitle");
+    if (title) title.textContent = balancedDuosMode === "sa-bc" ? "S + A / B + C" : "S + C / A + B";
+});
 document.addEventListener("tournament:changed", restoreBalancedDuos);
