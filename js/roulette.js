@@ -311,12 +311,20 @@ function generateBalancedDuos() {
     const result = shuffleBalanced(duos);
     localStorage.setItem("torneo-balanced-duos", JSON.stringify(result.map(d => d.map(p => p.id))));
     renderBalancedDuos(result);
+    const wheel = document.getElementById("roulette2v2Wheel");
+    const resultLabel = document.getElementById("roulette2v2Result");
+    if (wheel) {
+        const colors = ["#bd3040", "#1d3557", "#e9c46a", "#457b9d", "#a63862"];
+        wheel.style.background = `conic-gradient(${colors.map((color, i) => `${color} ${i * 72}deg ${(i + 1) * 72}deg`).join(",")})`;
+        wheel.style.transform = `rotate(${Math.floor(Math.random() * 360)}deg)`;
+    }
+    if (resultLabel) resultLabel.textContent = result.length ? result[0].map(player => player.name).join(" + ") : "—";
 }
 function restoreBalancedDuos() {
     try { const ids = JSON.parse(localStorage.getItem("torneo-balanced-duos") || "[]"); const byId = new Map(getPlayers().map(p => [p.id, p])); renderBalancedDuos(ids.map(pair => pair.map(id => byId.get(id))).filter(pair => pair.length === 2 && pair.every(Boolean))); } catch { renderBalancedDuos([]); }
 }
 balancedDuosButton?.addEventListener("click", generateBalancedDuos);
-balancedDuosReset?.addEventListener("click", () => { localStorage.removeItem("torneo-balanced-duos"); renderBalancedDuos([]); });
+balancedDuosReset?.addEventListener("click", () => { localStorage.removeItem("torneo-balanced-duos"); renderBalancedDuos([]); const resultLabel = document.getElementById("roulette2v2Result"); if (resultLabel) resultLabel.textContent = "—"; });
 document.querySelectorAll("[data-balanced-mode]").forEach(button => button.addEventListener("click", () => {
     balancedDuosMode = button.dataset.balancedMode;
     localStorage.setItem("torneo-balanced-duos-mode", balancedDuosMode);
