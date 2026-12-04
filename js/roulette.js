@@ -25,7 +25,7 @@ function initializeRoulette() {
     cancelAnimationFrame(rouletteFrame);
     rouletteSpinning = false;
     // La ruleta general es exclusivamente 1v1: Acuari y David pertenecen al 2v2.
-    roulettePlayers = getPlayers().slice(0, 8);
+    roulettePlayers = getPlayers();
     const saved = getTournamentState().roulette;
     const playerIds = new Set(roulettePlayers.map(player => player.id));
     rouletteSelected = saved.selectedIds.filter(id => playerIds.has(id));
@@ -38,7 +38,7 @@ function initializeRoulette() {
     updateRouletteButton();
     // No abrir el resumen ni intentar audio al cargar otra sección. El resumen
     // solo aparece al terminar un sorteo mientras la Ruleta está visible.
-    if (roulettePlayers.length === 8 && rouletteSelected.length === roulettePlayers.length
+    if (roulettePlayers.length === 10 && rouletteSelected.length === roulettePlayers.length
         && document.getElementById("roulette")?.classList.contains("active")) showRouletteBannerReveal();
 }
 
@@ -211,7 +211,10 @@ function spinRoulette() {
     }
     const forced = forcedPlayer ? [forcedPlayer] : [];
     const selected = forcedPlayer || eligible[randomIndex(eligible.length)];
-    const selectedPlayers = [selected];
+    const tier = BALANCED_DUO_TIERS[selected.name];
+    const partnerTiers = tier === "S" ? ["C"] : tier === "C" ? ["S"] : tier === "A" ? ["B"] : ["A"];
+    const partner = eligible.find(player => player.id !== selected.id && partnerTiers.includes(BALANCED_DUO_TIERS[player.name]));
+    const selectedPlayers = partner ? [selected, partner] : [selected];
     const index = roulettePlayers.findIndex(player => player.id === selected.id);
     const from = getTournamentState().roulette.rotation;
     const target = (360 - (index + 0.5) * 360 / roulettePlayers.length) % 360;
@@ -236,6 +239,7 @@ function spinRoulette() {
         saveTournamentState(next, "roulette");
         initializeRoulette();
         // Punto de conexión futuro: el sorteo no genera ni altera enfrentamientos.
+        rouletteResultName.textContent = selectedPlayers.map(player => player.name).join(" + ");
         document.dispatchEvent(new CustomEvent("roulette:selected", { detail: { playerId: selected.id, selectedIds: newSelectedIds } }));
     }
     rouletteFrame = requestAnimationFrame(frame);
