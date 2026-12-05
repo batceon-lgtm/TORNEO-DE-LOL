@@ -250,3 +250,4 @@ document.addEventListener("DOMContentLoaded", roulette2v2Initialize);
 document.addEventListener("tournament:changed", event => {
     if (["players", "reset"].includes(event.detail.reason)) roulette2v2Initialize();
 });
+
