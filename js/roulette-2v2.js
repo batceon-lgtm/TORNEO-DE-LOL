@@ -1,5 +1,6 @@
 /* Ruleta independiente de 2 VS 2. Cada giro revela y guarda un solo dúo. */
 const ROULETTE_2V2_KEY = "torneoLOL_roulette_2v2_v2";
+const ROULETTE_2V2_HISTORY_KEY = "torneoLOL_roulette_2v2_history_v1";
 const ROULETTE_2V2_TIERS = {
     masa: "S", david: "S", meilin: "A", raquel: "A", richard: "A",
     cafe: "B", myles: "B", chato: "B", kevo: "C", acuari: "C"
@@ -19,6 +20,7 @@ let roulette2v2Frame = null;
 let roulette2v2Run = 0;
 let roulette2v2Spinning = false;
 let roulette2v2Audio = null;
+let roulette2v2History = roulette2v2ReadHistory();
 
 function roulette2v2Tier(player) {
     return ROULETTE_2V2_TIERS[String(player?.name || "").trim().toLocaleLowerCase()] || null;
@@ -32,33 +34,59 @@ function roulette2v2Compatible(first, second) {
         && !(a === "C" && b === "C");
 }
 
-function roulette2v2Shuffle(items) {
-    const result = [...items];
-    for (let i = result.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [result[i], result[j]] = [result[j], result[i]];
-    }
-    return result;
+function roulette2v2PairKey(first, second) {
+    return [first.name.trim().toLocaleLowerCase(), second.name.trim().toLocaleLowerCase()].sort().join("|");
 }
 
-// Una pareja solo es elegible si los jugadores restantes todavía pueden formar dúos.
-function roulette2v2CanFinish(players) {
-    if (!players.length) return true;
-    const [first, ...rest] = players;
-    return rest.some((candidate, index) => roulette2v2Compatible(first, candidate)
-        && roulette2v2CanFinish(rest.filter((_, restIndex) => restIndex !== index)));
+function roulette2v2ReadHistory() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(ROULETTE_2V2_HISTORY_KEY) || "null");
+        if (!saved || typeof saved !== "object") throw new Error("Sin historial");
+        return {
+            counts: saved.counts && typeof saved.counts === "object" ? saved.counts : {},
+            recent: Array.isArray(saved.recent) ? saved.recent.slice(-30) : [],
+            lastRound: Array.isArray(saved.lastRound) ? saved.lastRound.slice(0, 5) : []
+        };
+    } catch { return { counts: {}, recent: [], lastRound: [] }; }
+}
+
+function roulette2v2SaveHistory() {
+    try { localStorage.setItem(ROULETTE_2V2_HISTORY_KEY, JSON.stringify(roulette2v2History)); }
+    catch { roulette2v2Hint.textContent = "El navegador no pudo guardar el historial del sorteo."; }
+}
+
+// Enumerar los repartos completos evita elegir un dúo que deje a los demás sin pareja.
+function roulette2v2Matchings(remaining) {
+    if (!remaining.length) return [[]];
+    const [first, ...rest] = remaining;
+    const matchings = [];
+    rest.forEach((second, index) => {
+        if (!roulette2v2Compatible(first, second)) return;
+        const others = rest.filter((_, restIndex) => restIndex !== index);
+        roulette2v2Matchings(others).forEach(tail => matchings.push([[first, second], ...tail]));
+    });
+    return matchings;
 }
 
 function roulette2v2PickPair(remaining) {
-    for (const first of roulette2v2Shuffle(remaining)) {
-        for (const second of roulette2v2Shuffle(remaining.filter(player => player.id !== first.id))) {
-            if (!roulette2v2Compatible(first, second)) continue;
-            if (roulette2v2CanFinish(remaining.filter(player => player.id !== first.id && player.id !== second.id))) {
-                return [first, second];
-            }
-        }
-    }
-    return null;
+    const matchings = roulette2v2Matchings(remaining);
+    if (!matchings.length) return null;
+    const previous = new Set(roulette2v2History.lastRound);
+    const repeats = matching => matching.reduce((total, [first, second]) =>
+        total + Number(previous.has(roulette2v2PairKey(first, second))), 0);
+    const fewestRepeats = Math.min(...matchings.map(repeats));
+    const varied = matchings.filter(matching => repeats(matching) === fewestRepeats);
+    const score = matching => matching.reduce((total, [first, second]) => {
+        const key = roulette2v2PairKey(first, second);
+        const used = Number(roulette2v2History.counts[key]) || 0;
+        const recentIndex = roulette2v2History.recent.lastIndexOf(key);
+        const age = roulette2v2History.recent.length - 1 - recentIndex;
+        return total + used * 2 + (recentIndex < 0 ? 0 : age < 10 ? 3 : age < 20 ? 1 : 0);
+    }, 0);
+    const lowestScore = Math.min(...varied.map(score));
+    const best = varied.filter(matching => score(matching) <= lowestScore + 2);
+    const matching = best[Math.floor(Math.random() * best.length)];
+    return matching[Math.floor(Math.random() * matching.length)];
 }
 
 function roulette2v2Read() {
@@ -180,6 +208,16 @@ function roulette2v2SpinWheel() {
         roulette2v2Spinning = false;
         stopRouletteSpinSound();
         roulette2v2State.pairs.push(pair.map(player => player.id));
+        const key = roulette2v2PairKey(pair[0], pair[1]);
+        roulette2v2History.counts[key] = (Number(roulette2v2History.counts[key]) || 0) + 1;
+        roulette2v2History.recent.push(key);
+        roulette2v2History.recent = roulette2v2History.recent.slice(-30);
+        if (roulette2v2State.pairs.length === 5) {
+            const byId = new Map(roulette2v2Players.map(player => [player.id, player]));
+            roulette2v2History.lastRound = roulette2v2State.pairs.map(([firstId, secondId]) =>
+                roulette2v2PairKey(byId.get(firstId), byId.get(secondId)));
+        }
+        roulette2v2SaveHistory();
         roulette2v2State.rotation = target;
         roulette2v2Save();
         roulette2v2Render();
@@ -197,6 +235,12 @@ roulette2v2Spin?.addEventListener("click", roulette2v2SpinWheel);
 roulette2v2Reset?.addEventListener("click", () => {
     if (roulette2v2Spinning) return;
     roulette2v2StopAudio();
+    if (roulette2v2State.pairs.length) {
+        const byId = new Map(roulette2v2Players.map(player => [player.id, player]));
+        roulette2v2History.lastRound = roulette2v2State.pairs.map(([firstId, secondId]) =>
+            roulette2v2PairKey(byId.get(firstId), byId.get(secondId)));
+        roulette2v2SaveHistory();
+    }
     roulette2v2State = { pairs: [], rotation: 0 };
     roulette2v2Save();
     roulette2v2Wheel.style.transform = "rotate(0deg)";

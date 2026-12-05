@@ -11,13 +11,23 @@ document.addEventListener("click", event => {
 }, true);
 
 const rouletteSpinSound = new Audio("assets/sounds/Ruleta.mp3");
+const ROULETTE_SOUND_START_SECONDS = 1;
 rouletteSpinSound.preload = "auto";
 rouletteSpinSound.loop = true;
 rouletteSpinSound.volume = 0.38;
+rouletteSpinSound.load();
 
 function startRouletteSpinSound() {
-    rouletteSpinSound.currentTime = 0;
-    rouletteSpinSound.play().catch(() => {});
+    const playFromCue = () => {
+        try { rouletteSpinSound.currentTime = ROULETTE_SOUND_START_SECONDS; } catch {}
+        rouletteSpinSound.play().catch(() => {});
+    };
+    if (rouletteSpinSound.readyState >= HTMLMediaElement.HAVE_METADATA) {
+        playFromCue();
+    } else {
+        rouletteSpinSound.addEventListener("loadedmetadata", playFromCue, { once: true });
+        rouletteSpinSound.load();
+    }
 }
 
 function stopRouletteSpinSound() {

@@ -549,7 +549,7 @@ const BANNERS = [
         name: "Myles",
         image: "assets/banners/Myles.png",
         theme: "myles",
-        sound: "assets/sounds/miles.mp3"
+        sound: "assets/sounds/myles.mp3"
     },
 
     {
@@ -580,7 +580,7 @@ const BANNERS = [
         name: "Acuari",
         image: "assets/banners/Acuari.png",
         theme: "acuari",
-        sound: "assets/sounds/acuari.mp3"
+        sound: "assets/sounds/acuari1.mp3"
     }
 
 ];
