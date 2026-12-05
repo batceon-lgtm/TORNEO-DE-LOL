@@ -34,3 +34,4 @@ function stopRouletteSpinSound() {
     rouletteSpinSound.pause();
     rouletteSpinSound.currentTime = 0;
 }
+
