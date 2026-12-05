@@ -1770,3 +1770,4 @@ document.getElementById("deletePlayerButton").addEventListener("click", () => {
     savePlayers();
     renderPlayers();
 });
+
