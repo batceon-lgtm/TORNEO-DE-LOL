@@ -581,6 +581,13 @@ const BANNERS = [
         image: "assets/banners/Acuari.png",
         theme: "acuari",
         sound: "assets/sounds/acuari1.mp3"
+    },
+    {
+        id: "david",
+        name: "David",
+        image: "assets/banners/David.png",
+        theme: "david",
+        sound: "assets/sounds/david.mp3"
     }
 
 ];
@@ -594,7 +601,8 @@ const DEFAULT_SAVED_BANNERS = {
     chato: "chato",
     kevo: "evan",
     raquel: "raquel",
-    acuari: "acuari"
+    acuari: "acuari",
+    david: "david"
 };
 
 let savedRosterBannersUpdated = false;
