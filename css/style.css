@@ -793,6 +793,7 @@ body {
 .player-card[data-banner-theme="evan"] { --player-theme-accent: #ff4d61; }
 .player-card[data-banner-theme="raquel"] { --player-theme-accent: #b077ff; }
 .player-card[data-banner-theme="acuari"] { --player-theme-accent: #44aaff; }
+.player-card[data-banner-theme="david"] { --player-theme-accent: #d8b45a; }
 .player-card[data-banner-theme="cafe"],
 .player-card[data-banner-theme="masa"],
 .player-card[data-banner-theme="meilin"],
@@ -801,7 +802,8 @@ body {
 .player-card[data-banner-theme="chato"],
 .player-card[data-banner-theme="evan"],
 .player-card[data-banner-theme="raquel"],
-.player-card[data-banner-theme="acuari"] {
+.player-card[data-banner-theme="acuari"],
+.player-card[data-banner-theme="david"] {
     border-left: 3px solid var(--player-theme-accent);
 }
 
@@ -2979,6 +2981,14 @@ body.modal-open {
     margin: 20px auto 30px;
 }
 
+/* 🟡 DAVID — DORADO + AZUL PROFUNDO */
+.player-theme-david {
+    --theme-primary: #d8b45a;
+    --theme-accent: #ffe6a0;
+    --theme-bg: linear-gradient(145deg, #211a0b, #090b12 62%, #050609);
+    --theme-bg-soft: rgba(216, 180, 90, 0.1);
+}
+
 /* Acuari: azul metálico intenso y blanco. */
 .player-theme-acuari {
     --theme-primary: #247fe1;
@@ -4360,3 +4370,4 @@ body[class*="bracket-theme-"] .randomizer-engine .champion-media > span { border
     .trophy-player-cell { gap: 6px; font-size: 10px; }
     .trophy-player-cell img, .trophy-player-cell i { width: 25px; height: 30px; }
 }
+
